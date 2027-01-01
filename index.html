@@ -1416,31 +1416,42 @@
       `;
     }
 
+    function getNormalizedDimensions(book) {
+      const wMm = Number(book && (book.widthMm || book.width || 0)) || 0;
+      let hMm = Number(book && (book.heightMm || 0)) || 0;
+      let tMm = Number(book && (book.thicknessMm || book.thickness || 0)) || 0;
+
+      // Auto-fix legacy saved books where YES24 'height' (thickness, e.g. 31mm) was saved into heightMm
+      if (hMm > 0 && hMm < 80 && tMm === 0) {
+        tMm = hMm;
+        hMm = 0;
+      }
+      return { widthMm: wMm, heightMm: hMm, thicknessMm: tMm };
+    }
+
+    // Unified fixed scale so every book's height and thickness stay proportional and never jump
+    const SPINE_PX_PER_MM = 1.1;
+
     function computeSpineWidth(bookOrPages) {
       if (bookOrPages && typeof bookOrPages === 'object') {
-        const thick = Number(bookOrPages.thicknessMm || bookOrPages.thickness || 0);
-        if (thick > 0) {
-          // Exaggerated real thickness for crisp bookshelf presence
-          return Math.max(20, Math.min(80, Math.round(thick * 1.25)));
+        const { thicknessMm } = getNormalizedDimensions(bookOrPages);
+        if (thicknessMm > 0) {
+          return Math.max(18, Math.min(72, Math.round(thicknessMm * SPINE_PX_PER_MM)));
         }
         const p = Number(bookOrPages.pages) || 300;
-        return Math.max(24, Math.min(72, Math.round(14 + p / 18)));
+        return Math.max(20, Math.min(64, Math.round(p * 0.095)));
       }
       const p = Number(bookOrPages) || 300;
-      return Math.max(24, Math.min(72, Math.round(14 + p / 18)));
+      return Math.max(20, Math.min(64, Math.round(p * 0.095)));
     }
 
     function computeSpineHeight(book) {
-      const hMm = Number(book && (book.heightMm || book.height || 0));
-      if (hMm > 0) {
-        // Exaggerated height contrast around 210mm baseline so small (188mm) vs tall (225mm+) clearly stand out
-        return Math.max(165, Math.min(295, Math.round(225 + (hMm - 205) * 2.1)));
+      const { heightMm } = getNormalizedDimensions(book);
+      if (heightMm > 0) {
+        return Math.max(160, Math.min(280, Math.round(heightMm * SPINE_PX_PER_MM)));
       }
-      // Fallback: derive subtle realistic height from page count + title hash
-      const p = Number(book && book.pages) || 300;
-      const pageBonus = Math.min(28, Math.round((p - 200) / 18));
-      const h = hashString((book.id || '') + (book.title || ''));
-      return Math.max(180, Math.min(275, 200 + pageBonus + (h % 26)));
+      // Fallback when heightMm is missing: realistic Korean novel average (~210mm = 231px)
+      return 231;
     }
 
     const spineCropCache = new Map();
@@ -1533,23 +1544,14 @@
       el.onclick = () => openDetailModal(book.id);
 
       if (book.spineImage) {
-        el.style.backgroundColor = 'transparent';
+        el.style.backgroundColor = book.color || '#1c1c21';
         const img = document.createElement('img');
         img.src = book.spineImage;
         img.alt = book.title || '';
         img.loading = 'lazy';
         img.style.width = '100%';
         img.style.height = '100%';
-        img.style.objectFit = 'contain';
-        img.onload = function () {
-          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            const targetH = parseInt(el.style.height, 10) || 225;
-            const naturalW = Math.round(targetH * (img.naturalWidth / img.naturalHeight));
-            if (naturalW >= 18 && naturalW <= 82) {
-              el.style.width = `${naturalW}px`;
-            }
-          }
-        };
+        img.style.objectFit = 'fill';
         img.onerror = function () {
           el.innerHTML = buildGeneratedSpineHtml(book) + '<div class="spine-lighting"></div>';
         };
@@ -1558,15 +1560,12 @@
         lighting.className = 'spine-lighting';
         el.appendChild(lighting);
 
-        // Try auto-cropping side margins in the background
+        // Try auto-cropping blank side margins cleanly inside the exact mm-scaled container
         if (book.spineImage.startsWith('http')) {
           autoCropSpineImage(book.spineImage).then((res) => {
             if (res && res.url && img.parentNode) {
               img.src = res.url;
               img.style.objectFit = 'fill';
-              const targetH = parseInt(el.style.height, 10) || 225;
-              const newW = Math.max(18, Math.min(82, Math.round(targetH * res.ratio)));
-              el.style.width = `${newW}px`;
             }
           });
         }
@@ -1830,8 +1829,9 @@
           ? Number(item.pageCount || item.pages || item.itemPage)
           : 300;
         const widthMm = Number(item.width) > 0 ? Number(item.width) : 0;
-        const heightMm = Number(item.height) > 0 ? Number(item.height) : 0;
-        const thicknessMm = Number(item.thickness) > 0 ? Number(item.thickness) : 0;
+        // YES24 API returns: width(가로), length(세로/키), height(두께)
+        const heightMm = Number(item.length) > 0 ? Number(item.length) : (Number(item.heightMm) > 0 ? Number(item.heightMm) : 0);
+        const thicknessMm = Number(item.height) > 0 ? Number(item.height) : (Number(item.thickness) > 0 ? Number(item.thickness) : 0);
         const thumb = (item.cover || item.coverUrl || item.imageUrl || '').replace(/^http:\/\//, 'https://');
         const spine = (item.sideCover || item.spine || item.spineUrl || item.spineImageUrl || '').replace(/^http:\/\//, 'https://');
 
@@ -2166,13 +2166,11 @@
       document.getElementById('detail-memo').value = book.memo || '';
       const sizeInfoEl = document.getElementById('detail-size-info');
       if (sizeInfoEl) {
-        const hMm = Number(book.heightMm || book.height || 0);
-        const wMm = Number(book.widthMm || book.width || 0);
-        const tMm = Number(book.thicknessMm || book.thickness || 0);
-        if (hMm > 0) {
-          sizeInfoEl.textContent = `예스24 판형: 가로 ${wMm || '?'} × 세로 ${hMm} × 두께 ${tMm || '?'}mm`;
+        const { widthMm: wMm, heightMm: hMm, thicknessMm: tMm } = getNormalizedDimensions(book);
+        if (hMm > 0 || tMm > 0) {
+          sizeInfoEl.textContent = `예스24 판형: 가로 ${wMm || '?'} × 세로 ${hMm || '?'} × 두께 ${tMm || '?'}mm`;
         } else {
-          sizeInfoEl.textContent = '판형(mm) 정보 없음 · 쪽수/비율로 자동 계산';
+          sizeInfoEl.textContent = '판형(mm) 정보 없음 · 쪽수 기준으로 자동 계산';
         }
       }
 

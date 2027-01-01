@@ -815,7 +815,32 @@
           </button>
         </div>
 
-        <button
+        <!-- YES24 API Key Setting -->
+        <div class="p-3.5 rounded-2xl bg-bgBase border border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-zinc-200">예스24 도서 검색 키 (API Key)</span>
+            <span class="text-[10px] text-amber-400">한국 책·표지·책등</span>
+          </div>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="yes24-api-input"
+              placeholder="예스24 API Key 붙여넣기"
+              oninput="syncYes24KeyUi()"
+              class="flex-1 h-10 px-3 rounded-xl bg-bgSheet border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+            <button
+              type="button"
+              onclick="saveYes24ApiKeyFromUi()"
+              class="h-10 px-3.5 rounded-xl bg-amber-500 active:bg-amber-400 text-zinc-950 text-xs font-bold shrink-0"
+            >
+              저장
+            </button>
+          </div>
+          <p id="yes24-key-status" class="text-[11px] text-zinc-500">키가 없으면 보조 검색(Open Library)으로만 동작합니다.</p>
+        </div>
+
+                <button
           type="button"
           onclick="exportBooksJson()"
           class="w-full h-12 px-4 rounded-2xl bg-bgCard active:bg-zinc-700 text-left flex items-center justify-between text-sm font-medium text-white"
@@ -1588,8 +1613,100 @@
     }
 
     // =========================================================================
-    // Book Auto Search: Google Books (Keyed -> Public) + Open Library Fallback
+    // Book Auto Search: YES24 Open API + Google Books URL + Open Library
     // =========================================================================
+    const YES24_API_KEY_STORAGE = 'my_bookshelf_yes24_api_key';
+
+    function getYes24ApiKey() {
+      try {
+        return (localStorage.getItem(YES24_API_KEY_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setYes24ApiKey(key) {
+      try {
+        const clean = (key || '').trim();
+        if (clean) localStorage.setItem(YES24_API_KEY_STORAGE, clean);
+        else localStorage.removeItem(YES24_API_KEY_STORAGE);
+      } catch (e) {}
+      syncYes24KeyUi();
+    }
+
+    function syncYes24KeyUi() {
+      const input = document.getElementById('yes24-api-input');
+      const status = document.getElementById('yes24-key-status');
+      const key = getYes24ApiKey();
+      if (input && document.activeElement !== input) {
+        input.value = key;
+      }
+      if (status) {
+        if (key) {
+          status.textContent = '예스24 API 키 연결됨 · 한국 도서와 표지·책등이 검색됩니다.';
+          status.className = 'text-[11px] text-emerald-400';
+        } else {
+          status.textContent = '키가 없으면 보조 검색(Open Library)으로만 동작합니다.';
+          status.className = 'text-[11px] text-zinc-500';
+        }
+      }
+    }
+
+    function saveYes24ApiKeyFromUi() {
+      const input = document.getElementById('yes24-api-input');
+      const val = (input ? input.value : '').trim();
+      if (!val) {
+        setYes24ApiKey('');
+        showToast('예스24 API 키를 비웠습니다.');
+        return;
+      }
+      setYes24ApiKey(val);
+      showToast('예스24 API 키가 이 기기에 저장되었습니다.');
+    }
+
+    async function fetchYes24Books(query, apiKey) {
+      const url = `https://apis.yes24.com/v1/goods/itemList?query=${encodeURIComponent(query)}&category=BOOK&pageSize=8&detail=Y`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'X-Api-Key': apiKey
+        }
+      });
+
+      if (!res.ok) {
+        return { books: [], errorMessage: `예스24 API 응답 오류 (${res.status})` };
+      }
+
+      const json = await res.json();
+      if (!json || !json.success || !json.data) {
+        return { books: [], errorMessage: (json && json.message) || '예스24 검색 실패' };
+      }
+
+      const list = Array.isArray(json.data.list) ? json.data.list : (Array.isArray(json.data.items) ? json.data.items : []);
+      const books = list.map(item => {
+        const title = item.goodsName || item.title || '제목 없음';
+        const author = Array.isArray(item.authors)
+          ? item.authors.join(', ')
+          : (item.author || item.authorName || '');
+        const pages = Number(item.pageCount || item.pages || item.itemPage) > 0
+          ? Number(item.pageCount || item.pages || item.itemPage)
+          : 300;
+        const thumb = (item.cover || item.coverUrl || item.imageUrl || '').replace(/^http:\/\//, 'https://');
+        const spine = (item.spine || item.spineUrl || item.spineImageUrl || '').replace(/^http:\/\//, 'https://');
+
+        return {
+          title,
+          author,
+          pages,
+          thumb,
+          spine,
+          source: 'YES24'
+        };
+      });
+
+      return { books, errorMessage: '' };
+    }
+
     function normalizeGoogleVolume(item) {
       const info = item.volumeInfo || {};
       let thumb = (info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) || '';
@@ -1599,30 +1716,25 @@
         author: Array.isArray(info.authors) ? info.authors.join(', ') : '',
         pages: Number(info.pageCount) > 0 ? Number(info.pageCount) : 300,
         thumb,
+        spine: '',
         source: 'Google'
       };
     }
 
     async function fetchGoogleBooks(urlWithKey, urlWithoutKey) {
       let keyErrorStatus = null;
-      // 1) Try with project API key first (dedicated quota once Books API is enabled)
       if (firebaseConfig && firebaseConfig.apiKey) {
         try {
           const res = await fetch(urlWithKey);
-          if (res.ok) {
-            return { data: await res.json(), keyErrorStatus: null };
-          }
+          if (res.ok) return { data: await res.json(), keyErrorStatus: null };
           keyErrorStatus = res.status;
         } catch (e) {
           keyErrorStatus = 'network';
         }
       }
-      // 2) Fallback to public unauthenticated endpoint
       try {
         const res = await fetch(urlWithoutKey);
-        if (res.ok) {
-          return { data: await res.json(), keyErrorStatus };
-        }
+        if (res.ok) return { data: await res.json(), keyErrorStatus };
         return { data: null, keyErrorStatus: keyErrorStatus || res.status, publicErrorStatus: res.status };
       } catch (e) {
         return { data: null, keyErrorStatus: keyErrorStatus || 'network', publicErrorStatus: 'network' };
@@ -1640,6 +1752,7 @@
           author: Array.isArray(d.author_name) ? d.author_name.slice(0, 2).join(', ') : '',
           pages: Number(d.number_of_pages_median) > 0 ? Number(d.number_of_pages_median) : 300,
           thumb: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
+          spine: '',
           source: 'OpenLibrary'
         }));
       } catch (e) {
@@ -1665,7 +1778,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <p class="text-xs font-semibold text-white truncate">${escapeHtml(book.title)}</p>
-            <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(book.author || '저자 미상')} · ${book.pages}쪽</p>
+            <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(book.author || '저자 미상')} · ${book.pages}쪽 · ${escapeHtml(book.source || '')}</p>
           </div>
         `;
         resultsEl.appendChild(row);
@@ -1689,64 +1802,51 @@
       }
 
       try {
-        const apiKeyParam = firebaseConfig && firebaseConfig.apiKey ? `&key=${encodeURIComponent(firebaseConfig.apiKey)}` : '';
-
         // 1. Google Books URL lookup (with id=...)
         const idMatch = query.match(/[?&]id=([a-zA-Z0-9_-]+)/);
         if (idMatch && idMatch[1]) {
+          const apiKeyParam = firebaseConfig && firebaseConfig.apiKey ? `?key=${encodeURIComponent(firebaseConfig.apiKey)}` : '';
           const volId = encodeURIComponent(idMatch[1]);
           const baseVolUrl = `https://www.googleapis.com/books/v1/volumes/${volId}`;
-          const volKeyUrl = apiKeyParam ? `${baseVolUrl}?key=${encodeURIComponent(firebaseConfig.apiKey)}` : baseVolUrl;
-          const { data } = await fetchGoogleBooks(volKeyUrl, baseVolUrl);
+          const { data } = await fetchGoogleBooks(baseVolUrl + apiKeyParam, baseVolUrl);
           if (data && data.volumeInfo) {
             applyBookToAddForm(normalizeGoogleVolume(data));
             statusEl.textContent = '구글 도서 링크에서 정보를 불러왔습니다.';
             return;
           }
-          statusEl.textContent = '구글 도서 링크를 불러오지 못했습니다. 아래 입력칸에 직접 입력해 주세요.';
-          return;
         }
 
-        // 2. Google Books keyword search
-        const baseSearchUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=8`;
-        const { data: gData, keyErrorStatus, publicErrorStatus } = await fetchGoogleBooks(
-          baseSearchUrl + apiKeyParam,
-          baseSearchUrl
-        );
-
-        let normalized = [];
-        if (gData && Array.isArray(gData.items) && gData.items.length > 0) {
-          normalized = gData.items.map(normalizeGoogleVolume);
-        }
-
-        // 3. Fallback to Open Library if Google Books failed or returned empty
-        if (normalized.length === 0) {
-          statusEl.textContent = '다른 도서 목록(Open Library)에서 찾는 중...';
-          const olBooks = await fetchOpenLibrary(query);
-          if (olBooks.length > 0) {
-            statusEl.textContent = keyErrorStatus === 403
-              ? '보조 검색(Open Library) 결과입니다. Google Books API를 켜면 한국 도서가 더 잘 검색됩니다.'
-              : '보조 검색(Open Library) 결과를 불러왔습니다.';
-            renderSearchResults(olBooks, resultsEl);
-            return;
+        // 2. YES24 Open API Search (primary when API key is configured)
+        const yes24Key = getYes24ApiKey();
+        if (yes24Key) {
+          try {
+            const yes24Res = await fetchYes24Books(query, yes24Key);
+            if (yes24Res.books.length > 0) {
+              statusEl.textContent = '예스24 검색 결과입니다.';
+              renderSearchResults(yes24Res.books, resultsEl);
+              return;
+            }
+            if (yes24Res.errorMessage) {
+              statusEl.textContent = `${yes24Res.errorMessage} · 보조 검색 확인 중...`;
+            }
+          } catch (e) {
+            statusEl.textContent = '브라우저 보안(CORS)으로 예스24 직접 연결이 차단되었을 수 있습니다. 보조 검색으로 확인 중...';
           }
         }
 
-        if (normalized.length > 0) {
-          statusEl.classList.add('hidden');
-          renderSearchResults(normalized, resultsEl);
+        // 3. Fallback to Open Library
+        const olBooks = await fetchOpenLibrary(query);
+        if (olBooks.length > 0) {
+          statusEl.textContent = yes24Key
+            ? '예스24 결과가 없어 보조 검색(Open Library) 결과를 보여드립니다.'
+            : '보조 검색(Open Library) 결과입니다. 설정(⚙️)에 예스24 API 키를 넣어주세요.';
+          renderSearchResults(olBooks, resultsEl);
           return;
         }
 
-        if (keyErrorStatus === 403 && publicErrorStatus === 429) {
-          statusEl.textContent = '구글 도서 API가 아직 꺼져 있어 차단되었습니다(403/429). Google Cloud에서 Books API를 켜주세요.';
-        } else if (publicErrorStatus === 429) {
-          statusEl.textContent = '구글 도서 요청 한도 초과(429)입니다. 잠시 후 다시 시도하거나 직접 입력해 주세요.';
-        } else if (!gData) {
-          statusEl.textContent = `자동 검색에 실패했습니다(코드: ${publicErrorStatus || keyErrorStatus || '연결 오류'}). 아래 입력칸에 직접 입력해 주세요.`;
-        } else {
-          statusEl.textContent = '검색 결과가 없습니다. 다른 키워드로 찾거나 아래 입력칸에 직접 입력해 주세요.';
-        }
+        statusEl.textContent = yes24Key
+          ? '검색 결과가 없습니다. 다른 키워드로 찾거나 아래 입력칸에 직접 입력해 주세요.'
+          : '검색 결과가 없습니다. 설정(⚙️)에서 예스24 API 키를 등록하거나 직접 입력해 주세요.';
       } catch (err) {
         statusEl.textContent = '자동 검색 중 오류가 발생했습니다. 아래 입력칸에 직접 입력해 저장해 주세요.';
       } finally {
@@ -1763,6 +1863,10 @@
       document.getElementById('add-pages').value = book.pages || 300;
       addDraft.coverImage = book.thumb || '';
       document.getElementById('add-cover-url').value = book.thumb || '';
+      if (book.spine) {
+        addDraft.spineImage = book.spine;
+        document.getElementById('add-spine-url').value = book.spine;
+      }
       updateAddPreviews();
       showToast('도서 정보가 입력되었습니다.');
     }
@@ -2018,6 +2122,7 @@
         clearBtn.classList.add('hidden');
         clearBtn.classList.remove('flex');
       }
+      syncYes24KeyUi();
       openModal('settings-modal');
     }
 
@@ -2095,6 +2200,8 @@
     window.setViewMode = setViewMode;
     window.openAddModal = openAddModal;
     window.openSettingsModal = openSettingsModal;
+    window.saveYes24ApiKeyFromUi = saveYes24ApiKeyFromUi;
+    window.syncYes24KeyUi = syncYes24KeyUi;
     window.handleBackdropClick = handleBackdropClick;
     window.closeModal = closeModal;
     window.runGoogleSearchOrUrl = runGoogleSearchOrUrl;

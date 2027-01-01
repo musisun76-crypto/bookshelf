@@ -507,9 +507,10 @@
           <label for="search-input" class="block text-xs font-medium text-zinc-400 mb-1.5">자동 검색 (선택) · 책 제목 또는 구글 도서 링크</label>
           <div class="flex gap-2">
             <input
-              type="text"
+              type="search"
               id="search-input"
-              placeholder="제목 또는 books.google... 링크"
+              enterkeyhint="search"
+              placeholder="제목, 저자 또는 구글 도서 링크"
               class="flex-1 h-11 px-3.5 rounded-xl bg-bgInput border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); runGoogleSearchOrUrl(); }"
             />
@@ -1587,81 +1588,181 @@
     }
 
     // =========================================================================
-    // Google Books Search & URL Lookup (Optional, Non-Blocking)
+    // Book Auto Search: Google Books (Keyed -> Public) + Open Library Fallback
     // =========================================================================
+    function normalizeGoogleVolume(item) {
+      const info = item.volumeInfo || {};
+      let thumb = (info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) || '';
+      if (thumb.startsWith('http://')) thumb = thumb.replace('http://', 'https://');
+      return {
+        title: info.title || '제목 없음',
+        author: Array.isArray(info.authors) ? info.authors.join(', ') : '',
+        pages: Number(info.pageCount) > 0 ? Number(info.pageCount) : 300,
+        thumb,
+        source: 'Google'
+      };
+    }
+
+    async function fetchGoogleBooks(urlWithKey, urlWithoutKey) {
+      let keyErrorStatus = null;
+      // 1) Try with project API key first (dedicated quota once Books API is enabled)
+      if (firebaseConfig && firebaseConfig.apiKey) {
+        try {
+          const res = await fetch(urlWithKey);
+          if (res.ok) {
+            return { data: await res.json(), keyErrorStatus: null };
+          }
+          keyErrorStatus = res.status;
+        } catch (e) {
+          keyErrorStatus = 'network';
+        }
+      }
+      // 2) Fallback to public unauthenticated endpoint
+      try {
+        const res = await fetch(urlWithoutKey);
+        if (res.ok) {
+          return { data: await res.json(), keyErrorStatus };
+        }
+        return { data: null, keyErrorStatus: keyErrorStatus || res.status, publicErrorStatus: res.status };
+      } catch (e) {
+        return { data: null, keyErrorStatus: keyErrorStatus || 'network', publicErrorStatus: 'network' };
+      }
+    }
+
+    async function fetchOpenLibrary(query) {
+      try {
+        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=6`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const docs = Array.isArray(data.docs) ? data.docs : [];
+        return docs.map(d => ({
+          title: d.title || '제목 없음',
+          author: Array.isArray(d.author_name) ? d.author_name.slice(0, 2).join(', ') : '',
+          pages: Number(d.number_of_pages_median) > 0 ? Number(d.number_of_pages_median) : 300,
+          thumb: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
+          source: 'OpenLibrary'
+        }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderSearchResults(normalizedBooks, resultsEl) {
+      resultsEl.innerHTML = '';
+      resultsEl.classList.remove('hidden');
+
+      normalizedBooks.forEach(book => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full flex items-center gap-3 p-2 rounded-xl bg-bgCard active:bg-zinc-700 text-left border border-white/5';
+        row.onclick = () => {
+          applyBookToAddForm(book);
+          resultsEl.classList.add('hidden');
+        };
+        row.innerHTML = `
+          <div class="w-9 h-12 rounded bg-bgBase overflow-hidden shrink-0">
+            ${book.thumb ? `<img src="${escapeHtml(book.thumb)}" class="w-full h-full object-cover" />` : ''}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold text-white truncate">${escapeHtml(book.title)}</p>
+            <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(book.author || '저자 미상')} · ${book.pages}쪽</p>
+          </div>
+        `;
+        resultsEl.appendChild(row);
+      });
+    }
+
     async function runGoogleSearchOrUrl() {
       const query = document.getElementById('search-input').value.trim();
       const statusEl = document.getElementById('search-status');
       const resultsEl = document.getElementById('search-results');
+      const searchBtn = document.getElementById('btn-search');
       if (!query) return;
 
-      statusEl.textContent = '구글 도서에서 검색하는 중...';
+      statusEl.textContent = '도서 정보를 검색하는 중...';
       statusEl.classList.remove('hidden');
       resultsEl.classList.add('hidden');
       resultsEl.innerHTML = '';
+      if (searchBtn) {
+        searchBtn.disabled = true;
+        searchBtn.textContent = '검색 중';
+      }
 
       try {
+        const apiKeyParam = firebaseConfig && firebaseConfig.apiKey ? `&key=${encodeURIComponent(firebaseConfig.apiKey)}` : '';
+
+        // 1. Google Books URL lookup (with id=...)
         const idMatch = query.match(/[?&]id=([a-zA-Z0-9_-]+)/);
         if (idMatch && idMatch[1]) {
-          const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(idMatch[1])}`);
-          if (!res.ok) throw new Error('API error');
-          const item = await res.json();
-          applyGoogleVolumeToAddForm(item);
-          statusEl.textContent = '구글 도서 링크에서 정보를 불러왔습니다.';
+          const volId = encodeURIComponent(idMatch[1]);
+          const baseVolUrl = `https://www.googleapis.com/books/v1/volumes/${volId}`;
+          const volKeyUrl = apiKeyParam ? `${baseVolUrl}?key=${encodeURIComponent(firebaseConfig.apiKey)}` : baseVolUrl;
+          const { data } = await fetchGoogleBooks(volKeyUrl, baseVolUrl);
+          if (data && data.volumeInfo) {
+            applyBookToAddForm(normalizeGoogleVolume(data));
+            statusEl.textContent = '구글 도서 링크에서 정보를 불러왔습니다.';
+            return;
+          }
+          statusEl.textContent = '구글 도서 링크를 불러오지 못했습니다. 아래 입력칸에 직접 입력해 주세요.';
           return;
         }
 
-        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=5`);
-        if (!res.ok) throw new Error('API error');
-        const data = await res.json();
-        const items = data.items || [];
+        // 2. Google Books keyword search
+        const baseSearchUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=8`;
+        const { data: gData, keyErrorStatus, publicErrorStatus } = await fetchGoogleBooks(
+          baseSearchUrl + apiKeyParam,
+          baseSearchUrl
+        );
 
-        if (items.length === 0) {
-          statusEl.textContent = '검색 결과가 없습니다. 아래 입력칸에 직접 입력해 주세요.';
+        let normalized = [];
+        if (gData && Array.isArray(gData.items) && gData.items.length > 0) {
+          normalized = gData.items.map(normalizeGoogleVolume);
+        }
+
+        // 3. Fallback to Open Library if Google Books failed or returned empty
+        if (normalized.length === 0) {
+          statusEl.textContent = '다른 도서 목록(Open Library)에서 찾는 중...';
+          const olBooks = await fetchOpenLibrary(query);
+          if (olBooks.length > 0) {
+            statusEl.textContent = keyErrorStatus === 403
+              ? '보조 검색(Open Library) 결과입니다. Google Books API를 켜면 한국 도서가 더 잘 검색됩니다.'
+              : '보조 검색(Open Library) 결과를 불러왔습니다.';
+            renderSearchResults(olBooks, resultsEl);
+            return;
+          }
+        }
+
+        if (normalized.length > 0) {
+          statusEl.classList.add('hidden');
+          renderSearchResults(normalized, resultsEl);
           return;
         }
 
-        statusEl.classList.add('hidden');
-        resultsEl.classList.remove('hidden');
-
-        items.forEach(item => {
-          const info = item.volumeInfo || {};
-          let thumb = (info.imageLinks && (info.imageLinks.smallThumbnail || info.imageLinks.thumbnail)) || '';
-          if (thumb.startsWith('http://')) thumb = thumb.replace('http://', 'https://');
-
-          const row = document.createElement('button');
-          row.type = 'button';
-          row.className = 'w-full flex items-center gap-3 p-2 rounded-xl bg-bgCard active:bg-zinc-700 text-left border border-white/5';
-          row.onclick = () => {
-            applyGoogleVolumeToAddForm(item);
-            resultsEl.classList.add('hidden');
-          };
-          row.innerHTML = `
-            <div class="w-9 h-12 rounded bg-bgBase overflow-hidden shrink-0">
-              ${thumb ? `<img src="${escapeHtml(thumb)}" class="w-full h-full object-cover" />` : ''}
-            </div>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-semibold text-white truncate">${escapeHtml(info.title || '제목 없음')}</p>
-              <p class="text-[11px] text-zinc-400 truncate">${escapeHtml((info.authors || []).join(', ') || '저자 미상')} · ${info.pageCount || 300}쪽</p>
-            </div>
-          `;
-          resultsEl.appendChild(row);
-        });
+        if (keyErrorStatus === 403 && publicErrorStatus === 429) {
+          statusEl.textContent = '구글 도서 API가 아직 꺼져 있어 차단되었습니다(403/429). Google Cloud에서 Books API를 켜주세요.';
+        } else if (publicErrorStatus === 429) {
+          statusEl.textContent = '구글 도서 요청 한도 초과(429)입니다. 잠시 후 다시 시도하거나 직접 입력해 주세요.';
+        } else if (!gData) {
+          statusEl.textContent = `자동 검색에 실패했습니다(코드: ${publicErrorStatus || keyErrorStatus || '연결 오류'}). 아래 입력칸에 직접 입력해 주세요.`;
+        } else {
+          statusEl.textContent = '검색 결과가 없습니다. 다른 키워드로 찾거나 아래 입력칸에 직접 입력해 주세요.';
+        }
       } catch (err) {
-        statusEl.textContent = '자동 검색에 실패했습니다. 아래 입력칸에 직접 입력해 저장해 주세요.';
+        statusEl.textContent = '자동 검색 중 오류가 발생했습니다. 아래 입력칸에 직접 입력해 저장해 주세요.';
+      } finally {
+        if (searchBtn) {
+          searchBtn.disabled = false;
+          searchBtn.textContent = '검색';
+        }
       }
     }
 
-    function applyGoogleVolumeToAddForm(item) {
-      const info = item.volumeInfo || {};
-      document.getElementById('add-title').value = info.title || '';
-      document.getElementById('add-author').value = info.authors ? info.authors.join(', ') : '';
-      document.getElementById('add-pages').value = info.pageCount || 300;
-
-      let thumb = (info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) || '';
-      if (thumb.startsWith('http://')) thumb = thumb.replace('http://', 'https://');
-      addDraft.coverImage = thumb;
-      document.getElementById('add-cover-url').value = thumb;
+    function applyBookToAddForm(book) {
+      document.getElementById('add-title').value = book.title || '';
+      document.getElementById('add-author').value = book.author || '';
+      document.getElementById('add-pages').value = book.pages || 300;
+      addDraft.coverImage = book.thumb || '';
+      document.getElementById('add-cover-url').value = book.thumb || '';
       updateAddPreviews();
       showToast('도서 정보가 입력되었습니다.');
     }

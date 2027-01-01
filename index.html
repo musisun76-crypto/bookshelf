@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>나의 책장 · My Bookshelf</title>
+
+  <!-- Mobile App / PWA Fullscreen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="나의 책장" />
+  <meta name="theme-color" content="#121214" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAADEUlEQVR42u3dP0tbURjA4UakUxFSOlyKQyEUBzuULq6darOXgnXrF+gojbMpjv0CbiqU7qmdXF3EQYfQBjoFh5JA6NRBu1+o4f4/ufd5Vs053MuPl3MUsRVFq7f3oCaWvAIEDYIGQYOgETQIGgQNggZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgIa3lJj/8yvN3ha09uzhSVwVaTfyXFEWGLGxHDhD0IkznKvYTNAgaBA2ChiSWvYIGXYhfPits7dnppaBZ/JDje1QdtiMHztCYzqHsF/SR4/3Dx7mtdTAZq9mlcPFDjq8pbEcOEHRI07nM9XHkCNZwsL+d9rNr3Z1Db9CEBkGDoHGGplij/jS3tTq9thcq6GoudnmGHF+z6WE7ciBowprOZa7vyEGwhseD9D933+oG+XN3ExoTugx7V2eJp8fu+obf1jlDg6DBkYOwhHqxM6Eh9AntgocJjaC9Ahw5yF2n1/6Q9DOj/vSzN2dCI2gQNAgaXAprwAXPhAZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDSCBkGDoEHQIGgEDYIGQYOgQdAIGgQNggZBg6ARNAgaBA2CBkEjaBA0CBoEDYJG0CBoEDRkEew/r9+7OttM+pnd9Y2TLHsOB/ubaT+71t3JtHen195O+plRf3qY6XmPB+mfd6t7EmI3JjSOHCBoEDTU5FKY9YJXxcUui6wXvDpd7ExoEDSCBkGDoEHQIGgEDYL+j4PJuNT1ZxdHpT5ffL9Or13ofvH1Z6eX5T5vyfuZ0NRaK4pWb8va7O2LR3d+/cGv+7nt9efJ37nf8+3mVWHP+nrp+9zv+fTmR277ffz6dP7zrkTFPe/s+s6vfzn/XZ+g54VMcxQdtiMHLoWmM6H2YEJjQoOgQdCQTOF/gvVzPPGWMaFB0AjaK0DQ0NRL4fn1jbeMCQ2CRtBeAYIGQYOgQdAIGgQNggZBg6ARNAgaBA2CBkEjaBA0CBoEDYJG0CBoEDQIGgSNoEHQIGgQNAiamvoHJn2BuUYGNV0AAAAASUVORK5CYII=" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAADEUlEQVR42u3dP0tbURjA4UakUxFSOlyKQyEUBzuULq6darOXgnXrF+gojbMpjv0CbiqU7qmdXF3EQYfQBjoFh5JA6NRBu1+o4f4/ufd5Vs053MuPl3MUsRVFq7f3oCaWvAIEDYIGQYOgETQIGgQNggZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgIa3lJj/8yvN3ha09uzhSVwVaTfyXFEWGLGxHDhD0IkznKvYTNAgaBA2ChiSWvYIGXYhfPits7dnppaBZ/JDje1QdtiMHztCYzqHsF/SR4/3Dx7mtdTAZq9mlcPFDjq8pbEcOEHRI07nM9XHkCNZwsL+d9rNr3Z1Db9CEBkGDoHGGplij/jS3tTq9thcq6GoudnmGHF+z6WE7ciBowprOZa7vyEGwhseD9D933+oG+XN3ExoTugx7V2eJp8fu+obf1jlDg6DBkYOwhHqxM6Eh9AntgocJjaC9Ahw5yF2n1/6Q9DOj/vSzN2dCI2gQNAgaXAprwAXPhAZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDSCBkGDoEHQIGgEDYIGQYOgQdAIGgQNggZBg6ARNAgaBA2CBkEjaBA0CBoEDYJG0CBoEDRkEew/r9+7OttM+pnd9Y2TLHsOB/ubaT+71t3JtHen195O+plRf3qY6XmPB+mfd6t7EmI3JjSOHCBoEDTU5FKY9YJXxcUui6wXvDpd7ExoEDSCBkGDoEHQIGgEDYL+j4PJuNT1ZxdHpT5ffL9Or13ofvH1Z6eX5T5vyfuZ0NRaK4pWb8va7O2LR3d+/cGv+7nt9efJ37nf8+3mVWHP+nrp+9zv+fTmR277ffz6dP7zrkTFPe/s+s6vfzn/XZ+g54VMcxQdtiMHLoWmM6H2YEJjQoOgQdCQTOF/gvVzPPGWMaFB0AjaK0DQ0NRL4fn1jbeMCQ2CRtBeAYIGQYOgQdAIGgQNggZBg6ARNAgaBA2CBkEjaBA0CBoEDYJG0CBoEDQIGgSNoEHQIGgQNAiamvoHJn2BuUYGNV0AAAAASUVORK5CYII=" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '"Apple SD Gothic Neo"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#121214',
+            bgSheet: '#1a1a1e',
+            bgCard: '#232329',
+            bgInput: '#121214',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #121214;
+      color: #f4f4f5;
+      font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Mobile iOS/Android Input Reliability: allow text selection, prevent auto-zoom */
+    input,
+    textarea,
+    select {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      font-size: 16px !important;
+      pointer-events: auto !important;
+    }
+
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #323238;
+      border-radius: 9999px;
+    }
+
+    /* Modal / Bottom Sheet Z-Index & Smooth Touch Scrolling */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .modal-sheet {
+      position: relative;
+      z-index: 1001;
+      max-height: 85dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @keyframes sheetUp {
+      from {
+        transform: translateY(24px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .sheet-animate {
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Realistic Dark Bookshelf Ledge */
+    .shelf-ledge {
+      height: 8px;
+      background: linear-gradient(180deg, #2d2d34 0%, #1c1c21 55%, #0e0e11 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 2px 2px 4px 4px;
+      box-shadow:
+        0 10px 22px -2px rgba(0, 0, 0, 0.85),
+        0 3px 6px rgba(0, 0, 0, 0.65);
+      position: relative;
+      z-index: 5;
+    }
+
+    /* Strictly Fixed Cover Dimensions */
+    .shelf-cover-box {
+      width: 96px;
+      height: 140px;
+      flex-shrink: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      box-shadow:
+        inset 3px 0 6px rgba(255, 255, 255, 0.16),
+        inset -2px 0 4px rgba(0, 0, 0, 0.45),
+        3px 6px 14px rgba(0, 0, 0, 0.72);
+      transition: transform 0.18s ease;
+    }
+
+    .shelf-cover-box:active {
+      transform: scale(0.96);
+    }
+
+    .shelf-item-width {
+      width: 96px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .shelf-cover-box {
+        width: 108px;
+        height: 158px;
+      }
+      .shelf-item-width {
+        width: 108px;
+      }
+    }
+
+    .desk-cover-box {
+      width: 80px;
+      height: 118px;
+      flex-shrink: 0;
+      border-radius: 3px 5px 5px 3px;
+      overflow: hidden;
+      position: relative;
+      box-shadow:
+        -6px 12px 18px rgba(0, 0, 0, 0.72),
+        -2px 4px 8px rgba(0, 0, 0, 0.5),
+        inset 3px 0 6px rgba(255, 255, 255, 0.2);
+    }
+
+    .preview-cover-box {
+      width: 84px;
+      height: 124px;
+      flex-shrink: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .preview-spine-box {
+      width: 34px;
+      height: 124px;
+      flex-shrink: 0;
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .shelf-cover-box img,
+    .desk-cover-box img,
+    .preview-cover-box img,
+    .preview-spine-box img,
+    .book-spine img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Physical Book Spine */
+    .book-spine {
+      position: relative;
+      border-radius: 2px 2px 0 0;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      transform-origin: bottom center;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.6);
+    }
+
+    .book-spine:active {
+      transform: translateY(-4px) scale(0.98);
+    }
+
+    @media (hover: hover) {
+      .book-spine:hover {
+        transform: translateY(-7px);
+        z-index: 20;
+      }
+    }
+
+    /* 3D Cylindrical Spine Lighting Overlay */
+    .spine-lighting {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.05) 16%,
+        rgba(255, 255, 255, 0) 40%,
+        rgba(0, 0, 0, 0) 68%,
+        rgba(0, 0, 0, 0.28) 92%,
+        rgba(0, 0, 0, 0.5) 100%
+      );
+      box-shadow:
+        inset 1px 0 0 rgba(255, 255, 255, 0.16),
+        inset -1px 0 0 rgba(0, 0, 0, 0.45),
+        inset 0 2px 2px rgba(255, 255, 255, 0.1);
+    }
+
+    .spine-lighting::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3px;
+      width: 1px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.04em;
+    }
+
+    /* Warm Walnut Wooden Desk */
+    .wood-desk-surface {
+      background:
+        radial-gradient(ellipse at 25% 0%, rgba(255, 208, 142, 0.15) 0%, transparent 60%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 2px,
+          transparent 2px,
+          transparent 16px
+        ),
+        linear-gradient(180deg, #563a27 0%, #442d1e 48%, #332014 100%);
+      border-top: 1px solid rgba(255, 218, 170, 0.24);
+      box-shadow:
+        inset 0 2px 14px rgba(255, 216, 160, 0.12),
+        0 -16px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .wood-desk-bevel {
+      height: 14px;
+      background: linear-gradient(180deg, #28190f 0%, #190f09 100%);
+      border-top: 1px solid rgba(255, 200, 140, 0.1);
+    }
+
+    .desk-book-pages {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      right: -6px;
+      width: 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        #e5dfd5 0px,
+        #d4cdc2 1px,
+        #f2eee7 2px
+      );
+      border-radius: 0 3px 3px 0;
+      box-shadow: inset -1px 0 2px rgba(0, 0, 0, 0.25), 3px 6px 10px rgba(0, 0, 0, 0.45);
+      transform: skewY(-10deg);
+      transform-origin: left center;
+    }
+
+    @keyframes toastPop {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 10px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    .toast-animate {
+      animation: toastPop 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col justify-between">
+
+  <!-- ======================================================================= -->
+  <!-- INITIAL LOADING OVERLAY -->
+  <!-- ======================================================================= -->
+  <div id="auth-loading-screen" class="fixed inset-0 z-[1050] bg-bgBase flex flex-col items-center justify-center px-6 text-center">
+    <div class="w-12 h-12 rounded-2xl bg-bgSheet border border-white/10 flex items-center justify-center text-2xl mb-4 shadow-lg">
+      📚
+    </div>
+    <p class="text-sm font-semibold text-zinc-200">나의 책장 연결 중...</p>
+    <p class="text-xs text-zinc-500 mt-1">로그인 상태를 확인하고 있습니다</p>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- GOOGLE LOGIN SCREEN (ONLY FOR ALLOWED ACCOUNTS) -->
+  <!-- ======================================================================= -->
+  <div id="auth-login-screen" class="fixed inset-0 z-[1040] hidden bg-bgBase flex-col items-center justify-center px-5">
+    <div class="w-full max-w-sm rounded-3xl bg-bgSheet border border-white/10 p-7 text-center shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-lg mb-5">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAADEUlEQVR42u3dP0tbURjA4UakUxFSOlyKQyEUBzuULq6darOXgnXrF+gojbMpjv0CbiqU7qmdXF3EQYfQBjoFh5JA6NRBu1+o4f4/ufd5Vs053MuPl3MUsRVFq7f3oCaWvAIEDYIGQYOgETQIGgQNggZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgIa3lJj/8yvN3ha09uzhSVwVaTfyXFEWGLGxHDhD0IkznKvYTNAgaBA2ChiSWvYIGXYhfPits7dnppaBZ/JDje1QdtiMHztCYzqHsF/SR4/3Dx7mtdTAZq9mlcPFDjq8pbEcOEHRI07nM9XHkCNZwsL+d9rNr3Z1Db9CEBkGDoHGGplij/jS3tTq9thcq6GoudnmGHF+z6WE7ciBowprOZa7vyEGwhseD9D933+oG+XN3ExoTugx7V2eJp8fu+obf1jlDg6DBkYOwhHqxM6Eh9AntgocJjaC9Ahw5yF2n1/6Q9DOj/vSzN2dCI2gQNAgaXAprwAXPhAZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDSCBkGDoEHQIGgEDYIGQYOgQdAIGgQNggZBg6ARNAgaBA2CBkEjaBA0CBoEDYJG0CBoEDRkEew/r9+7OttM+pnd9Y2TLHsOB/ubaT+71t3JtHen195O+plRf3qY6XmPB+mfd6t7EmI3JjSOHCBoEDTU5FKY9YJXxcUui6wXvDpd7ExoEDSCBkGDoEHQIGgEDYL+j4PJuNT1ZxdHpT5ffL9Or13ofvH1Z6eX5T5vyfuZ0NRaK4pWb8va7O2LR3d+/cGv+7nt9efJ37nf8+3mVWHP+nrp+9zv+fTmR277ffz6dP7zrkTFPe/s+s6vfzn/XZ+g54VMcxQdtiMHLoWmM6H2YEJjQoOgQdCQTOF/gvVzPPGWMaFB0AjaK0DQ0NRL4fn1jbeMCQ2CRtBeAYIGQYOgQdAIGgQNggZBg6ARNAgaBA2CBkEjaBA0CBoEDYJG0CBoEDQIGgSNoEHQIGgQNAiamvoHJn2BuUYGNV0AAAAASUVORK5CYII=" alt="나의 책장 아이콘" class="w-full h-full object-cover" />
+      </div>
+      <h1 class="text-xl font-bold text-white tracking-tight">나의 책장</h1>
+      <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+        허용된 Google 계정으로 로그인하면<br />나만의 책장이 클라우드에 안전하게 저장됩니다.
+      </p>
+
+      <div id="login-error-box" class="hidden mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-300 leading-relaxed text-left"></div>
+
+      <button
+        type="button"
+        id="btn-google-login"
+        onclick="signInWithGoogle()"
+        class="mt-6 w-full h-12 px-4 rounded-2xl bg-white active:bg-zinc-200 text-zinc-900 font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg transition-transform active:scale-95"
+      >
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+          <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Google 계정으로 로그인</span>
+      </button>
+
+      <p class="mt-4 text-[11px] text-zinc-500">
+        계정마다 책장이 완전히 분리되어 보관됩니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN APP CONTENT (VISIBLE AFTER AUTHORIZED LOGIN) -->
+  <!-- ======================================================================= -->
+  <div id="app-shell" class="hidden min-h-[100dvh] flex-col justify-between">
+    <!-- Main Bookshelf Area -->
+    <div class="w-full max-w-3xl mx-auto px-4 pt-5 pb-8 flex-1">
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-2 pb-4 border-b border-white/10">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">나의 책장</h1>
+            <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/5 text-zinc-400 border border-white/10">
+              ☁️ 연결 중...
+            </span>
+          </div>
+          <p id="header-stats" class="text-xs sm:text-sm text-zinc-400 mt-0.5 font-medium">다 읽은 책 0권 · 0쪽</p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- View Toggle: 표지 (default) / 책등 -->
+          <div class="inline-flex rounded-xl bg-bgSheet p-1 border border-white/10">
+            <button
+              id="btn-view-cover"
+              type="button"
+              onclick="setViewMode('cover')"
+              class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all"
+            >
+              표지
+            </button>
+            <button
+              id="btn-view-spine"
+              type="button"
+              onclick="setViewMode('spine')"
+              class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all"
+            >
+              책등
+            </button>
+          </div>
+
+          <!-- Add Button -->
+          <button
+            type="button"
+            onclick="openAddModal('finished')"
+            class="h-9 px-3 rounded-xl bg-amber-500 active:bg-amber-400 text-zinc-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 shadow-lg shadow-amber-500/15 transition-transform active:scale-95"
+          >
+            <span>+ 추가</span>
+          </button>
+
+          <!-- Settings Button -->
+          <button
+            type="button"
+            onclick="openSettingsModal()"
+            aria-label="설정"
+            class="w-9 h-9 rounded-xl bg-bgSheet active:bg-bgCard border border-white/10 text-zinc-300 flex items-center justify-center text-base"
+          >
+            ⚙️
+          </button>
+        </div>
+      </header>
+
+      <!-- Finished Bookshelf -->
+      <main class="mt-6">
+        <div id="bookshelf-container" class="space-y-8">
+          <!-- Shelves rendered dynamically -->
+        </div>
+
+        <!-- Empty Shelf State -->
+        <div id="empty-shelf" class="hidden py-14 px-5 text-center rounded-2xl bg-bgSheet border border-dashed border-white/10">
+          <p class="text-sm font-medium text-zinc-300">아직 책장에 꽂힌 책이 없습니다.</p>
+          <p class="text-xs text-zinc-500 mt-1">우측 상단 '+ 추가' 버튼을 눌러 첫 번째 책을 등록해 보세요.</p>
+          <button
+            type="button"
+            onclick="openAddModal('finished')"
+            class="mt-4 px-4 py-2.5 text-xs font-semibold rounded-xl bg-white/10 active:bg-white/15 text-white"
+          >
+            + 책 추가하기
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bottom Wooden Desk Section (읽고 있는 책) -->
+    <section class="w-full mt-6">
+      <div class="wood-desk-surface w-full">
+        <div class="max-w-3xl mx-auto px-4 pt-6 pb-8">
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"></span>
+              <h2 class="text-sm sm:text-base font-bold text-amber-50 tracking-tight">읽고 있는 책</h2>
+              <span id="reading-count" class="text-xs font-medium text-amber-200/70">0권</span>
+            </div>
+
+            <button
+              type="button"
+              onclick="openAddModal('reading')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-black/30 active:bg-black/45 text-amber-100 border border-amber-200/20"
+            >
+              + 책상에 올리기
+            </button>
+          </div>
+
+          <div id="desk-container" class="flex flex-wrap items-end gap-4 sm:gap-6">
+            <!-- Currently reading books rendered dynamically -->
+          </div>
+
+          <div
+            id="empty-desk"
+            onclick="openAddModal('reading')"
+            class="hidden py-7 px-4 text-center rounded-2xl bg-black/20 border border-amber-100/10 cursor-pointer active:bg-black/30 transition-colors"
+          >
+            <p class="text-xs sm:text-sm text-amber-100/75">책상이 비어 있습니다. 터치해서 지금 읽고 있는 책을 올려두세요.</p>
+          </div>
+        </div>
+      </div>
+      <div class="wood-desk-bevel w-full"></div>
+    </section>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ADD BOOK MODAL -->
+  <!-- ======================================================================= -->
+  <div id="add-modal" class="modal-backdrop hidden items-end sm:items-center justify-center" onclick="handleBackdropClick(event, 'add-modal')">
+    <div class="modal-sheet sheet-animate w-full sm:max-w-lg bg-bgSheet border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl">
+      <!-- Sticky Header -->
+      <div class="sticky top-0 z-10 bg-bgSheet/95 backdrop-blur-sm pt-3 pb-3 px-5 border-b border-white/10">
+        <div class="w-10 h-1 rounded-full bg-zinc-600 mx-auto mb-3 sm:hidden"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">새 책 추가</h3>
+          <button type="button" onclick="closeModal('add-modal')" class="w-8 h-8 rounded-full bg-white/5 text-zinc-400 flex items-center justify-center text-sm">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-5 pb-10">
+        <!-- Optional Google Books Search / URL Lookup -->
+        <div>
+          <label for="search-input" class="block text-xs font-medium text-zinc-400 mb-1.5">자동 검색 (선택) · 책 제목 또는 구글 도서 링크</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="search-input"
+              placeholder="제목 또는 books.google... 링크"
+              class="flex-1 h-11 px-3.5 rounded-xl bg-bgInput border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); runGoogleSearchOrUrl(); }"
+            />
+            <button
+              type="button"
+              id="btn-search"
+              onclick="runGoogleSearchOrUrl()"
+              class="h-11 px-4 text-xs font-semibold rounded-xl bg-white/10 active:bg-white/20 text-white shrink-0"
+            >
+              검색
+            </button>
+          </div>
+          <p id="search-status" class="mt-1.5 text-xs text-amber-400/90 hidden"></p>
+          <div id="search-results" class="mt-2 space-y-1.5 max-h-44 overflow-y-auto hidden"></div>
+        </div>
+
+        <hr class="border-white/10" />
+
+        <!-- Live Preview -->
+        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-bgBase border border-white/5">
+          <div class="flex items-end gap-2.5 shrink-0">
+            <div id="add-spine-preview" class="preview-spine-box border border-white/10 shadow-md"></div>
+            <div id="add-cover-preview" class="preview-cover-box border border-white/10 shadow-md bg-bgCard"></div>
+          </div>
+          <div class="flex-1 min-w-0 text-xs text-zinc-400 space-y-1">
+            <p class="font-semibold text-zinc-200">실시간 미리보기</p>
+            <p class="leading-relaxed">검색 없이도 아래에 제목만 입력하면 바로 저장할 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- Direct Editable Form -->
+        <form id="add-book-form" onsubmit="handleAddBookSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="add-title" class="block text-xs font-medium text-zinc-400 mb-1">책 제목 *</label>
+              <input
+                type="text"
+                id="add-title"
+                required
+                placeholder="책 제목을 입력하세요"
+                oninput="updateAddPreviews()"
+                class="w-full h-11 px-3.5 rounded-xl bg-bgInput border border-white/10 text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label for="add-author" class="block text-xs font-medium text-zinc-400 mb-1">저자</label>
+              <input
+                type="text"
+                id="add-author"
+                placeholder="저자명"
+                oninput="updateAddPreviews()"
+                class="w-full h-11 px-3.5 rounded-xl bg-bgInput border border-white/10 text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="add-pages" class="block text-xs font-medium text-zinc-400 mb-1">쪽수</label>
+              <input
+                type="number"
+                id="add-pages"
+                min="1"
+                max="5000"
+                placeholder="300"
+                class="w-full h-11 px-3.5 rounded-xl bg-bgInput border border-white/10 text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <span class="block text-xs font-medium text-zinc-400 mb-1">독서 상태</span>
+              <div class="grid grid-cols-2 h-11 rounded-xl bg-bgInput p-1 border border-white/10">
+                <button type="button" id="add-status-finished" onclick="setAddStatus('finished')" class="text-xs font-semibold rounded-lg transition-colors">다 읽은 책</button>
+                <button type="button" id="add-status-reading" onclick="setAddStatus('reading')" class="text-xs font-semibold rounded-lg transition-colors">읽는 중</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accent Color Swatches -->
+          <div>
+            <span class="block text-xs font-medium text-zinc-400 mb-2">기본 책등 색상</span>
+            <div id="add-color-swatches" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Front Cover Upload / URL -->
+          <div class="p-3.5 rounded-2xl bg-bgBase border border-white/5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-200">앞표지 사진 / URL</span>
+              <button type="button" onclick="clearDraftImage('add', 'cover')" class="text-xs text-zinc-400 hover:text-red-400">지우기</button>
+            </div>
+            <label class="w-full h-10 rounded-xl bg-white/10 active:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>📷 앨범에서 앞표지 선택</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'add', 'cover')" />
+            </label>
+            <input
+              type="url"
+              id="add-cover-url"
+              placeholder="또는 앞표지 이미지 URL 붙여넣기"
+              oninput="handleManualUrlInput('add', 'cover')"
+              class="w-full h-10 px-3 rounded-xl bg-bgSheet border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <!-- Spine Upload / URL -->
+          <div class="p-3.5 rounded-2xl bg-bgBase border border-white/5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-200">책등(옆면) 사진 / URL</span>
+              <button type="button" onclick="clearDraftImage('add', 'spine')" class="text-xs text-zinc-400 hover:text-red-400">지우기</button>
+            </div>
+            <label class="w-full h-10 rounded-xl bg-white/10 active:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>📷 앨범에서 책등 선택</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'add', 'spine')" />
+            </label>
+            <input
+              type="url"
+              id="add-spine-url"
+              placeholder="또는 책등 이미지 URL 붙여넣기"
+              oninput="handleManualUrlInput('add', 'spine')"
+              class="w-full h-10 px-3 rounded-xl bg-bgSheet border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <!-- Memo -->
+          <div>
+            <label for="add-memo" class="block text-xs font-medium text-zinc-400 mb-1">메모 (선택)</label>
+            <textarea
+              id="add-memo"
+              rows="2"
+              placeholder="한줄평이나 인상 깊은 문장을 남겨보세요."
+              class="w-full p-3 rounded-xl bg-bgInput border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full h-12 rounded-2xl bg-amber-500 active:bg-amber-400 text-zinc-950 font-bold text-sm shadow-lg shadow-amber-500/15"
+          >
+            책장에 저장하기
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- EDIT / DETAIL MODAL -->
+  <!-- ======================================================================= -->
+  <div id="detail-modal" class="modal-backdrop hidden items-end sm:items-center justify-center" onclick="handleBackdropClick(event, 'detail-modal')">
+    <div class="modal-sheet sheet-animate w-full sm:max-w-lg bg-bgSheet border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl">
+      <div class="sticky top-0 z-10 bg-bgSheet/95 backdrop-blur-sm pt-3 pb-3 px-5 border-b border-white/10">
+        <div class="w-10 h-1 rounded-full bg-zinc-600 mx-auto mb-3 sm:hidden"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">도서 상세 및 편집</h3>
+          <button type="button" onclick="closeModal('detail-modal')" class="w-8 h-8 rounded-full bg-white/5 text-zinc-400 flex items-center justify-center text-sm">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-5 pb-10">
+        <!-- Preview & Basic Info -->
+        <div class="flex items-start gap-4">
+          <div class="flex items-end gap-2 shrink-0">
+            <div id="detail-spine-preview" class="preview-spine-box border border-white/10 shadow-lg"></div>
+            <div id="detail-cover-preview" class="preview-cover-box border border-white/10 shadow-lg bg-bgCard"></div>
+          </div>
+          <div class="flex-1 min-w-0 space-y-2">
+            <input
+              type="text"
+              id="detail-title"
+              placeholder="책 제목"
+              oninput="updateDetailPreviews()"
+              class="w-full h-10 px-3 rounded-xl bg-bgInput border border-white/10 text-white font-semibold focus:outline-none focus:border-amber-500"
+            />
+            <input
+              type="text"
+              id="detail-author"
+              placeholder="저자"
+              oninput="updateDetailPreviews()"
+              class="w-full h-10 px-3 rounded-xl bg-bgInput border border-white/10 text-zinc-200 focus:outline-none focus:border-amber-500"
+            />
+            <input
+              type="number"
+              id="detail-pages"
+              min="1"
+              max="5000"
+              placeholder="쪽수 (기본 300)"
+              class="w-full h-10 px-3 rounded-xl bg-bgInput border border-white/10 text-zinc-200 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+        </div>
+
+        <!-- Status Switch -->
+        <button
+          type="button"
+          id="detail-status-btn"
+          onclick="toggleDetailStatus()"
+          class="w-full h-11 px-4 rounded-xl text-xs font-bold transition-transform active:scale-95"
+        ></button>
+
+        <!-- Image Upload Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-2xl bg-bgBase border border-white/5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-300">앞표지</span>
+              <button type="button" onclick="clearDraftImage('detail', 'cover')" class="text-xs text-zinc-500 hover:text-red-400">삭제</button>
+            </div>
+            <label class="w-full h-10 rounded-xl bg-white/10 active:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
+              <span>📷 사진 변경</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'detail', 'cover')" />
+            </label>
+            <input
+              type="url"
+              id="detail-cover-url"
+              placeholder="URL 입력"
+              oninput="handleManualUrlInput('detail', 'cover')"
+              class="w-full h-10 px-3 rounded-lg bg-bgSheet border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div class="p-3 rounded-2xl bg-bgBase border border-white/5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-300">책등(옆면)</span>
+              <button type="button" onclick="clearDraftImage('detail', 'spine')" class="text-xs text-zinc-500 hover:text-red-400">삭제</button>
+            </div>
+            <label class="w-full h-10 rounded-xl bg-white/10 active:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
+              <span>📷 사진 변경</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'detail', 'spine')" />
+            </label>
+            <input
+              type="url"
+              id="detail-spine-url"
+              placeholder="URL 입력"
+              oninput="handleManualUrlInput('detail', 'spine')"
+              class="w-full h-10 px-3 rounded-lg bg-bgSheet border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+        </div>
+
+        <!-- Accent Color -->
+        <div>
+          <span class="block text-xs font-medium text-zinc-400 mb-2">기본 책등 색상</span>
+          <div id="detail-color-swatches" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Memo -->
+        <div>
+          <label for="detail-memo" class="block text-xs font-medium text-zinc-400 mb-1">독서 메모</label>
+          <textarea
+            id="detail-memo"
+            rows="3"
+            placeholder="감상이나 메모를 기록하세요."
+            class="w-full p-3 rounded-xl bg-bgInput border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Footer Buttons -->
+        <div class="flex items-center gap-2.5 pt-1">
+          <button
+            type="button"
+            id="detail-delete-btn"
+            onclick="handleDeleteBook()"
+            class="h-11 px-4 rounded-xl bg-red-500/10 active:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold shrink-0"
+          >
+            삭제
+          </button>
+          <button
+            type="button"
+            onclick="saveDetailChanges()"
+            class="flex-1 h-11 rounded-xl bg-amber-500 active:bg-amber-400 text-zinc-950 font-bold text-sm"
+          >
+            변경사항 저장
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SETTINGS MODAL -->
+  <!-- ======================================================================= -->
+  <div id="settings-modal" class="modal-backdrop hidden items-end sm:items-center justify-center" onclick="handleBackdropClick(event, 'settings-modal')">
+    <div class="modal-sheet sheet-animate w-full sm:max-w-sm bg-bgSheet border-t sm:border border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl">
+      <div class="pt-3 pb-3 px-5 border-b border-white/10">
+        <div class="w-10 h-1 rounded-full bg-zinc-600 mx-auto mb-3 sm:hidden"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">책장 설정</h3>
+          <button type="button" onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-white/5 text-zinc-400 flex items-center justify-center text-sm">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-2.5 pb-8">
+        <!-- Logged-in Account Info -->
+        <div class="px-4 py-3 rounded-2xl bg-bgBase border border-white/10 flex items-center justify-between gap-2 mb-1">
+          <div class="min-w-0">
+            <p class="text-[11px] text-zinc-500">로그인된 계정</p>
+            <p id="settings-user-email" class="text-xs font-semibold text-zinc-200 truncate mt-0.5">-</p>
+          </div>
+          <button
+            type="button"
+            onclick="signOutUser()"
+            class="px-3 py-1.5 rounded-lg bg-white/10 active:bg-white/20 text-xs font-semibold text-zinc-200 shrink-0"
+          >
+            로그아웃
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="exportBooksJson()"
+          class="w-full h-12 px-4 rounded-2xl bg-bgCard active:bg-zinc-700 text-left flex items-center justify-between text-sm font-medium text-white"
+        >
+          <span>💾 책장 백업 (JSON)</span>
+          <span class="text-xs text-zinc-400">내보내기</span>
+        </button>
+
+        <label class="w-full h-12 px-4 rounded-2xl bg-bgCard active:bg-zinc-700 text-left flex items-center justify-between text-sm font-medium text-white cursor-pointer">
+          <span>📂 백업 파일 복원</span>
+          <span class="text-xs text-zinc-400">불러오기</span>
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importBooksJson(event)" />
+        </label>
+
+        <button
+          type="button"
+          id="btn-clear-samples"
+          onclick="clearSampleBooks()"
+          class="w-full h-12 px-4 rounded-2xl bg-red-500/10 active:bg-red-500/20 border border-red-500/20 text-left flex items-center justify-between text-sm font-medium text-red-300"
+        >
+          <span>🧹 샘플 도서 비우기</span>
+          <span id="sample-count-badge" class="text-xs text-red-400"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[1100] hidden max-w-[90vw] px-4 py-2.5 rounded-xl bg-zinc-800/95 border border-white/15 text-xs sm:text-sm font-medium text-white shadow-2xl text-center"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // Firebase Configuration & Allowed Accounts
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDHamjLgPdMJaToGlhgLtcoFDoxJzkHNOA",
+      authDomain: "mybookshelf-30887.firebaseapp.com",
+      projectId: "mybookshelf-30887",
+      storageBucket: "mybookshelf-30887.firebasestorage.app",
+      messagingSenderId: "491095151513",
+      appId: "1:491095151513:web:7e29d58242e148a08ff908"
+    };
+
+    const ALLOWED_EMAILS = [
+      "musisun76@gmail.com",
+      "hjh77693@gmail.com"
+    ];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    let currentUser = null;
+    let unsubscribeBooks = null;
+
+    // =========================================================================
+    // Constants & Initial Sample Books (4 Realistic Korean Books)
+    // =========================================================================
+    const SPINE_COLORS = [
+      '#5C2029', '#1E3A5F', '#1F4236', '#3A2E4D', '#6B3E26',
+      '#27374D', '#4E3629', '#204E4A', '#3D3B38', '#4A3F55'
+    ];
+
+    const SAMPLE_BOOKS = [
+      {
+        id: 'sample-1',
+        title: '사피엔스',
+        author: '유발 하라리',
+        pages: 636,
+        status: 'finished',
+        coverImage: 'https://books.google.com/books/content?id=1EiJAwAAQBAJ&printsec=frontcover&img=1&zoom=1',
+        spineImage: '',
+        color: '#5C2029',
+        memo: '인류의 역사를 인지·농업·과학 혁명으로 풀어낸 명저.',
+        isSample: true,
+        createdAt: 1000
+      },
+      {
+        id: 'sample-2',
+        title: '프로젝트 헤일메리',
+        author: '앤디 위어',
+        pages: 656,
+        status: 'finished',
+        coverImage: 'https://books.google.com/books/content?id=--r2DwAAQBAJ&printsec=frontcover&img=1&zoom=1',
+        spineImage: '',
+        color: '#1E3A5F',
+        memo: '과학적 문제 해결과 우정이 빛나는 SF 소설.',
+        isSample: true,
+        createdAt: 2000
+      },
+      {
+        id: 'sample-3',
+        title: '아몬드',
+        author: '손원평',
+        pages: 264,
+        status: 'finished',
+        coverImage: '',
+        spineImage: '',
+        color: '#1F4236',
+        memo: '감정을 느끼지 못하는 소년의 특별한 성장 이야기.',
+        isSample: true,
+        createdAt: 3000
+      },
+      {
+        id: 'sample-4',
+        title: '불편한 편의점',
+        author: '김호연',
+        pages: 268,
+        status: 'reading',
+        coverImage: '',
+        spineImage: '',
+        color: '#204E4A',
+        memo: '따뜻한 위로가 전해지는 밤의 편의점 이야기.',
+        isSample: true,
+        createdAt: 4000
+      }
+    ];
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let books = [];
+    let viewMode = 'cover';
+    let toastTimer = null;
+
+    let addDraft = {
+      status: 'finished',
+      color: SPINE_COLORS[0],
+      coverImage: '',
+      spineImage: ''
+    };
+
+    let activeBookId = null;
+    let detailDraft = {
+      status: 'finished',
+      color: SPINE_COLORS[0],
+      coverImage: '',
+      spineImage: ''
+    };
+    let deleteConfirmStep = false;
+
+    // =========================================================================
+    // Auth Screen Helpers
+    // =========================================================================
+    function showLoginError(message) {
+      const box = document.getElementById('login-error-box');
+      if (!box) return;
+      if (message) {
+        box.textContent = message;
+        box.classList.remove('hidden');
+      } else {
+        box.textContent = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function showAuthState(state) {
+      const loadingEl = document.getElementById('auth-loading-screen');
+      const loginEl = document.getElementById('auth-login-screen');
+      const appEl = document.getElementById('app-shell');
+
+      loadingEl.classList.add('hidden');
+      loadingEl.classList.remove('flex');
+      loginEl.classList.add('hidden');
+      loginEl.classList.remove('flex');
+      appEl.classList.add('hidden');
+      appEl.classList.remove('flex');
+
+      if (state === 'loading') {
+        loadingEl.classList.remove('hidden');
+        loadingEl.classList.add('flex');
+      } else if (state === 'login') {
+        loginEl.classList.remove('hidden');
+        loginEl.classList.add('flex');
+      } else if (state === 'app') {
+        appEl.classList.remove('hidden');
+        appEl.classList.add('flex');
+      }
+    }
+
+    async function signInWithGoogle() {
+      showLoginError('');
+      const btn = document.getElementById('btn-google-login');
+      if (btn) btn.disabled = true;
+
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        console.error('Google Sign-In error:', err);
+        if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (redirectErr) {
+            console.error('Redirect Sign-In error:', redirectErr);
+            showLoginError('로그인 창을 열지 못했습니다. 기본 브라우저(Chrome/Safari)에서 다시 시도해 주세요.');
+          }
+        } else if (err.code === 'auth/unauthorized-domain') {
+          showLoginError('아직 이 웹 주소가 Firebase 승인된 도메인에 등록되지 않았습니다. Authentication → 설정 → 승인된 도메인에 주소를 추가해 주세요.');
+        } else if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+          showLoginError('로그인이 취소되었습니다. 다시 버튼을 눌러 로그인해 주세요.');
+        } else {
+          showLoginError('로그인 중 오류가 발생했습니다. (' + (err.code || 'unknown') + ')');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function signOutUser() {
+      try {
+        if (unsubscribeBooks) {
+          unsubscribeBooks();
+          unsubscribeBooks = null;
+        }
+        closeModal('settings-modal');
+        books = [];
+        currentUser = null;
+        await signOut(auth);
+        showToast('로그아웃되었습니다.');
+      } catch (err) {
+        console.error('Sign out error:', err);
+        showToast('로그아웃 중 오류가 발생했습니다.');
+      }
+    }
+
+    // =========================================================================
+    // Cloud Sync Status UI & Firestore Helpers
+    // =========================================================================
+    function setSyncStatus(state, customText) {
+      const badge = document.getElementById('sync-badge');
+      if (!badge) return;
+      if (state === 'syncing') {
+        badge.textContent = customText || '☁️ 저장 중...';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else if (state === 'saved') {
+        badge.textContent = customText || '☁️ 클라우드 저장됨';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+      } else if (state === 'error') {
+        badge.textContent = customText || '⚠️ 오프라인';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-500/15 text-red-300 border border-red-500/25';
+      } else {
+        badge.textContent = customText || '☁️ 연결 중...';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/5 text-zinc-400 border border-white/10';
+      }
+    }
+
+    function getUserBooksCollection() {
+      if (!db || !currentUser) return null;
+      return collection(db, 'users', currentUser.uid, 'books');
+    }
+
+    function getUserBookDoc(bookId) {
+      if (!db || !currentUser) return null;
+      return doc(db, 'users', currentUser.uid, 'books', bookId);
+    }
+
+    function getUserMetaDoc() {
+      if (!db || !currentUser) return null;
+      return doc(db, 'users', currentUser.uid, 'meta', 'settings');
+    }
+
+    async function startUserCloudSync(user) {
+      currentUser = user;
+      const emailEl = document.getElementById('settings-user-email');
+      if (emailEl) emailEl.textContent = user.email || '-';
+
+      showAuthState('app');
+      setSyncStatus('connecting', '☁️ 불러오는 중...');
+
+      try {
+        // Seed initial sample books only once on first-ever login for this account
+        const metaRef = getUserMetaDoc();
+        const metaSnap = await getDoc(metaRef);
+        if (!metaSnap.exists() || !metaSnap.data().initialized) {
+          const colRef = getUserBooksCollection();
+          const existingSnap = await getDocs(colRef);
+          if (existingSnap.empty) {
+            for (const sample of SAMPLE_BOOKS) {
+              await setDoc(getUserBookDoc(sample.id), sample);
+            }
+          }
+          await setDoc(metaRef, { initialized: true, updatedAt: Date.now() });
+        }
+
+        // Real-time listener
+        const booksColRef = getUserBooksCollection();
+        if (unsubscribeBooks) unsubscribeBooks();
+        unsubscribeBooks = onSnapshot(
+          booksColRef,
+          (snapshot) => {
+            const loaded = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data) loaded.push({ ...data, id: data.id || docSnap.id });
+            });
+            loaded.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            books = loaded;
+            setSyncStatus('saved');
+            renderAll();
+          },
+          (error) => {
+            console.error('Books sync error:', error);
+            setSyncStatus('error', '⚠️ 동기화 오류');
+            showToast('클라우드 동기화 중 오류가 발생했습니다.');
+          }
+        );
+      } catch (err) {
+        console.error('Cloud init error:', err);
+        setSyncStatus('error', '⚠️ 권한 또는 연결 오류');
+        showToast('데이터를 불러오는 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function saveBookToCloud(book) {
+      if (!currentUser || !db) return false;
+      try {
+        setSyncStatus('syncing');
+        await setDoc(getUserBookDoc(book.id), book);
+        setSyncStatus('saved');
+        return true;
+      } catch (err) {
+        console.error('Save book error:', err);
+        setSyncStatus('error', '⚠️ 저장 실패');
+        showToast('클라우드 저장 중 오류가 발생했습니다.');
+        return false;
+      }
+    }
+
+    async function deleteBookFromCloud(bookId) {
+      if (!currentUser || !db) return false;
+      try {
+        setSyncStatus('syncing');
+        await deleteDoc(getUserBookDoc(bookId));
+        setSyncStatus('saved');
+        return true;
+      } catch (err) {
+        console.error('Delete book error:', err);
+        setSyncStatus('error', '⚠️ 삭제 실패');
+        showToast('클라우드 삭제 중 오류가 발생했습니다.');
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // Utilities
+    // =========================================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function hashString(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = (h << 5) - h + str.charCodeAt(i);
+        h |= 0;
+      }
+      return Math.abs(h);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-animate');
+      void el.offsetWidth;
+      el.classList.add('toast-animate');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================================
+    // Image Compression via Offscreen Canvas
+    // =========================================================================
+    function compressImageFile(file, type) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('이미지를 불러오지 못했습니다.'));
+          img.onload = () => {
+            const maxW = type === 'spine' ? 120 : 280;
+            const maxH = 410;
+            let w = img.width;
+            let h = img.height;
+
+            const ratio = Math.min(maxW / w, maxH / h, 1);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageUpload(event, context, type) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      try {
+        showToast('사진을 압축하는 중...');
+        const dataUrl = await compressImageFile(file, type);
+        if (context === 'add') {
+          if (type === 'spine') {
+            addDraft.spineImage = dataUrl;
+            document.getElementById('add-spine-url').value = '';
+          } else {
+            addDraft.coverImage = dataUrl;
+            document.getElementById('add-cover-url').value = '';
+          }
+          updateAddPreviews();
+        } else {
+          if (type === 'spine') {
+            detailDraft.spineImage = dataUrl;
+            document.getElementById('detail-spine-url').value = '';
+          } else {
+            detailDraft.coverImage = dataUrl;
+            document.getElementById('detail-cover-url').value = '';
+          }
+          updateDetailPreviews();
+        }
+        showToast(type === 'spine' ? '책등 사진이 적용되었습니다.' : '앞표지 사진이 적용되었습니다.');
+      } catch (err) {
+        showToast('사진 처리 중 오류가 발생했습니다.');
+      }
+    }
+
+    function handleManualUrlInput(context, type) {
+      const val = document.getElementById(`${context}-${type}-url`).value.trim();
+      if (context === 'add') {
+        if (type === 'spine') addDraft.spineImage = val;
+        else addDraft.coverImage = val;
+        updateAddPreviews();
+      } else {
+        if (type === 'spine') detailDraft.spineImage = val;
+        else detailDraft.coverImage = val;
+        updateDetailPreviews();
+      }
+    }
+
+    function clearDraftImage(context, type) {
+      document.getElementById(`${context}-${type}-url`).value = '';
+      if (context === 'add') {
+        if (type === 'spine') addDraft.spineImage = '';
+        else addDraft.coverImage = '';
+        updateAddPreviews();
+      } else {
+        if (type === 'spine') detailDraft.spineImage = '';
+        else detailDraft.coverImage = '';
+        updateDetailPreviews();
+      }
+    }
+
+    // =========================================================================
+    // Rendering: Header, Bookshelf (Cover & Spine), Wooden Desk
+    // =========================================================================
+    function renderAll() {
+      renderHeader();
+      renderBookshelf();
+      renderDesk();
+    }
+
+    function renderHeader() {
+      const finished = books.filter(b => b.status === 'finished');
+      const totalPages = finished.reduce((sum, b) => sum + (Number(b.pages) || 0), 0);
+      document.getElementById('header-stats').textContent = `다 읽은 책 ${finished.length}권 · ${totalPages.toLocaleString()}쪽`;
+
+      const coverBtn = document.getElementById('btn-view-cover');
+      const spineBtn = document.getElementById('btn-view-spine');
+      const activeCls = 'bg-white/15 text-white shadow-sm';
+      const inactiveCls = 'text-zinc-400';
+
+      coverBtn.className = `px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${viewMode === 'cover' ? activeCls : inactiveCls}`;
+      spineBtn.className = `px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${viewMode === 'spine' ? activeCls : inactiveCls}`;
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      renderHeader();
+      renderBookshelf();
+    }
+
+    function buildFallbackCoverHtml(book) {
+      const bg = book.color || SPINE_COLORS[hashString(book.title || '') % SPINE_COLORS.length];
+      return `
+        <div class="w-full h-full p-2.5 flex flex-col justify-between text-zinc-50" style="background-color:${bg};">
+          <div class="w-5 h-1 rounded-full bg-white/40"></div>
+          <div>
+            <p class="text-[11px] font-bold leading-snug line-clamp-3 break-keep">${escapeHtml(book.title || '제목 없음')}</p>
+            <p class="text-[9.5px] text-white/70 mt-1 truncate">${escapeHtml(book.author || '')}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildCoverInnerHtml(book) {
+      if (book.coverImage) {
+        const safeTitle = escapeHtml(book.title || '');
+        return `<img src="${escapeHtml(book.coverImage)}" alt="${safeTitle}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div style="display:none; background-color:${book.color || '#27374D'};" class="w-full h-full p-2.5 flex-col justify-between text-zinc-50">
+                  <div class="w-5 h-1 rounded-full bg-white/40"></div>
+                  <div>
+                    <p class="text-[11px] font-bold leading-snug line-clamp-3 break-keep">${safeTitle}</p>
+                    <p class="text-[9.5px] text-white/70 mt-1 truncate">${escapeHtml(book.author || '')}</p>
+                  </div>
+                </div>`;
+      }
+      return buildFallbackCoverHtml(book);
+    }
+
+    function buildGeneratedSpineHtml(book) {
+      const bg = book.color || SPINE_COLORS[hashString(book.title || '') % SPINE_COLORS.length];
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-between py-2.5 px-0.5 text-zinc-50" style="background-color:${bg};">
+          <div class="w-3/5 h-[1.5px] rounded-full bg-white/30 shrink-0"></div>
+          <div class="flex-1 flex flex-col items-center justify-center gap-1.5 overflow-hidden py-1.5">
+            <span class="vertical-text text-[11px] font-bold leading-none max-h-[108px] overflow-hidden text-ellipsis whitespace-nowrap">
+              ${escapeHtml(book.title || '제목')}
+            </span>
+            ${book.author ? `<span class="vertical-text text-[8.5px] text-white/70 max-h-[34px] overflow-hidden text-ellipsis whitespace-nowrap">${escapeHtml(book.author)}</span>` : ''}
+          </div>
+          <div class="w-2.5 h-[1.5px] rounded-full bg-white/25 shrink-0"></div>
+        </div>
+      `;
+    }
+
+    function computeSpineWidth(pages) {
+      const p = Number(pages) || 300;
+      return Math.max(26, Math.min(54, Math.round(23 + p / 24)));
+    }
+
+    function computeSpineHeight(book) {
+      const h = hashString((book.id || '') + (book.title || ''));
+      return 160 + (h % 36);
+    }
+
+    function createSpineElement(book) {
+      const el = document.createElement('div');
+      el.className = 'book-spine';
+      el.style.width = `${computeSpineWidth(book.pages)}px`;
+      el.style.height = `${computeSpineHeight(book)}px`;
+      el.onclick = () => openDetailModal(book.id);
+
+      if (book.spineImage) {
+        const img = document.createElement('img');
+        img.src = book.spineImage;
+        img.alt = book.title || '';
+        img.loading = 'lazy';
+        img.onerror = function () {
+          el.innerHTML = buildGeneratedSpineHtml(book) + '<div class="spine-lighting"></div>';
+        };
+        el.appendChild(img);
+        const lighting = document.createElement('div');
+        lighting.className = 'spine-lighting';
+        el.appendChild(lighting);
+      } else {
+        el.innerHTML = buildGeneratedSpineHtml(book) + '<div class="spine-lighting"></div>';
+      }
+      return el;
+    }
+
+    function renderBookshelf() {
+      const container = document.getElementById('bookshelf-container');
+      const emptyEl = document.getElementById('empty-shelf');
+      const finished = books.filter(b => b.status === 'finished');
+
+      container.innerHTML = '';
+
+      if (finished.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const containerWidth = container.clientWidth || Math.min(window.innerWidth - 32, 736);
+
+      if (viewMode === 'cover') {
+        const cardW = window.innerWidth >= 640 ? 108 : 96;
+        const gap = window.innerWidth >= 640 ? 20 : 12;
+        const perRow = Math.max(2, Math.floor((containerWidth - 16 + gap) / (cardW + gap)));
+
+        for (let i = 0; i < finished.length; i += perRow) {
+          const rowBooks = finished.slice(i, i + perRow);
+
+          const shelfEl = document.createElement('div');
+          shelfEl.className = 'w-full';
+
+          const booksRow = document.createElement('div');
+          booksRow.className = 'flex items-end justify-start gap-3 sm:gap-5 px-2 pt-2';
+
+          rowBooks.forEach(book => {
+            const cover = document.createElement('div');
+            cover.className = 'shelf-cover-box bg-bgCard cursor-pointer';
+            cover.onclick = () => openDetailModal(book.id);
+            cover.innerHTML = buildCoverInnerHtml(book);
+            booksRow.appendChild(cover);
+          });
+
+          const ledge = document.createElement('div');
+          ledge.className = 'shelf-ledge w-full';
+
+          const labelsRow = document.createElement('div');
+          labelsRow.className = 'flex items-start justify-start gap-3 sm:gap-5 px-2 pt-2';
+          rowBooks.forEach(book => {
+            const meta = document.createElement('div');
+            meta.className = 'shelf-item-width text-center cursor-pointer';
+            meta.onclick = () => openDetailModal(book.id);
+            meta.innerHTML = `
+              <p class="text-[11px] font-semibold text-zinc-200 truncate">${escapeHtml(book.title)}</p>
+              <p class="text-[10px] text-zinc-500 truncate">${escapeHtml(book.author || '')}</p>
+            `;
+            labelsRow.appendChild(meta);
+          });
+
+          shelfEl.appendChild(booksRow);
+          shelfEl.appendChild(ledge);
+          shelfEl.appendChild(labelsRow);
+          container.appendChild(shelfEl);
+        }
+      } else {
+        const maxRowWidth = Math.max(240, containerWidth - 16);
+        const rows = [];
+        let currentRow = [];
+        let currentWidth = 0;
+
+        finished.forEach(book => {
+          const w = computeSpineWidth(book.pages);
+          if (currentRow.length > 0 && currentWidth + w + 2 > maxRowWidth) {
+            rows.push(currentRow);
+            currentRow = [];
+            currentWidth = 0;
+          }
+          currentRow.push(book);
+          currentWidth += w + 2;
+        });
+        if (currentRow.length > 0) rows.push(currentRow);
+
+        rows.forEach(rowBooks => {
+          const shelfEl = document.createElement('div');
+          shelfEl.className = 'w-full';
+
+          const booksRow = document.createElement('div');
+          booksRow.className = 'flex items-end gap-[2px] px-2 pt-2 min-h-[195px]';
+
+          rowBooks.forEach(book => booksRow.appendChild(createSpineElement(book)));
+
+          const ledge = document.createElement('div');
+          ledge.className = 'shelf-ledge w-full';
+
+          shelfEl.appendChild(booksRow);
+          shelfEl.appendChild(ledge);
+          container.appendChild(shelfEl);
+        });
+      }
+    }
+
+    function renderDesk() {
+      const container = document.getElementById('desk-container');
+      const emptyEl = document.getElementById('empty-desk');
+      const reading = books.filter(b => b.status === 'reading');
+
+      document.getElementById('reading-count').textContent = `${reading.length}권`;
+      container.innerHTML = '';
+
+      if (reading.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      reading.forEach(book => {
+        const card = document.createElement('div');
+        card.onclick = () => openDetailModal(book.id);
+        card.className = 'flex items-end gap-3.5 bg-black/25 active:bg-black/35 p-3 rounded-2xl border border-amber-200/15 w-full sm:w-auto sm:min-w-[280px] cursor-pointer transition-colors';
+
+        card.innerHTML = `
+          <div class="relative shrink-0 mr-1.5">
+            <div class="desk-book-pages"></div>
+            <div class="desk-cover-box bg-bgCard relative z-10">
+              ${buildCoverInnerHtml(book)}
+            </div>
+          </div>
+          <div class="flex-1 min-w-0 py-0.5 flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-amber-50 truncate">${escapeHtml(book.title)}</h3>
+              <p class="text-xs text-amber-200/75 truncate mt-0.5">${escapeHtml(book.author || '저자 미상')} · ${(Number(book.pages) || 300).toLocaleString()}쪽</p>
+              ${book.memo ? `<p class="text-[11px] text-amber-100/60 line-clamp-2 mt-1">${escapeHtml(book.memo)}</p>` : ''}
+            </div>
+            <div class="mt-2.5 flex items-center gap-2">
+              <button
+                type="button"
+                onclick="event.stopPropagation(); quickFinishBook('${book.id}')"
+                class="px-3 py-1.5 rounded-lg bg-amber-500 active:bg-amber-400 text-zinc-950 text-xs font-bold shadow-sm"
+              >
+                ✓ 완독
+              </button>
+              <span class="text-[11px] text-amber-200/60">터치해서 편집</span>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    async function quickFinishBook(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      const updated = { ...book, status: 'finished' };
+      const ok = await saveBookToCloud(updated);
+      if (ok) {
+        showToast(`'${book.title}'을(를) 다 읽은 책장에 꽂았습니다.`);
+      }
+    }
+
+    // =========================================================================
+    // Color Swatches Helper
+    // =========================================================================
+    function renderColorSwatches(containerId, selectedHex, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      SPINE_COLORS.forEach(hex => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.backgroundColor = hex;
+        btn.className = `w-7 h-7 rounded-full border-2 transition-transform ${
+          selectedHex === hex ? 'border-amber-400 scale-110' : 'border-white/15'
+        }`;
+        btn.onclick = () => onSelect(hex);
+        container.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // Google Books Search & URL Lookup (Optional, Non-Blocking)
+    // =========================================================================
+    async function runGoogleSearchOrUrl() {
+      const query = document.getElementById('search-input').value.trim();
+      const statusEl = document.getElementById('search-status');
+      const resultsEl = document.getElementById('search-results');
+      if (!query) return;
+
+      statusEl.textContent = '구글 도서에서 검색하는 중...';
+      statusEl.classList.remove('hidden');
+      resultsEl.classList.add('hidden');
+      resultsEl.innerHTML = '';
+
+      try {
+        const idMatch = query.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (idMatch && idMatch[1]) {
+          const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(idMatch[1])}`);
+          if (!res.ok) throw new Error('API error');
+          const item = await res.json();
+          applyGoogleVolumeToAddForm(item);
+          statusEl.textContent = '구글 도서 링크에서 정보를 불러왔습니다.';
+          return;
+        }
+
+        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=5`);
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        const items = data.items || [];
+
+        if (items.length === 0) {
+          statusEl.textContent = '검색 결과가 없습니다. 아래 입력칸에 직접 입력해 주세요.';
+          return;
+        }
+
+        statusEl.classList.add('hidden');
+        resultsEl.classList.remove('hidden');
+
+        items.forEach(item => {
+          const info = item.volumeInfo || {};
+          let thumb = (info.imageLinks && (info.imageLinks.smallThumbnail || info.imageLinks.thumbnail)) || '';
+          if (thumb.startsWith('http://')) thumb = thumb.replace('http://', 'https://');
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full flex items-center gap-3 p-2 rounded-xl bg-bgCard active:bg-zinc-700 text-left border border-white/5';
+          row.onclick = () => {
+            applyGoogleVolumeToAddForm(item);
+            resultsEl.classList.add('hidden');
+          };
+          row.innerHTML = `
+            <div class="w-9 h-12 rounded bg-bgBase overflow-hidden shrink-0">
+              ${thumb ? `<img src="${escapeHtml(thumb)}" class="w-full h-full object-cover" />` : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold text-white truncate">${escapeHtml(info.title || '제목 없음')}</p>
+              <p class="text-[11px] text-zinc-400 truncate">${escapeHtml((info.authors || []).join(', ') || '저자 미상')} · ${info.pageCount || 300}쪽</p>
+            </div>
+          `;
+          resultsEl.appendChild(row);
+        });
+      } catch (err) {
+        statusEl.textContent = '자동 검색에 실패했습니다. 아래 입력칸에 직접 입력해 저장해 주세요.';
+      }
+    }
+
+    function applyGoogleVolumeToAddForm(item) {
+      const info = item.volumeInfo || {};
+      document.getElementById('add-title').value = info.title || '';
+      document.getElementById('add-author').value = info.authors ? info.authors.join(', ') : '';
+      document.getElementById('add-pages').value = info.pageCount || 300;
+
+      let thumb = (info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail)) || '';
+      if (thumb.startsWith('http://')) thumb = thumb.replace('http://', 'https://');
+      addDraft.coverImage = thumb;
+      document.getElementById('add-cover-url').value = thumb;
+      updateAddPreviews();
+      showToast('도서 정보가 입력되었습니다.');
+    }
+
+    // =========================================================================
+    // Modal Open / Close Helpers
+    // =========================================================================
+    function handleBackdropClick(e, modalId) {
+      if (e.target === e.currentTarget) {
+        closeModal(modalId);
+      }
+    }
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      if (modalId === 'detail-modal') {
+        activeBookId = null;
+        deleteConfirmStep = false;
+      }
+    }
+
+    // =========================================================================
+    // Add Modal Logic
+    // =========================================================================
+    function openAddModal(defaultStatus = 'finished') {
+      document.getElementById('add-book-form').reset();
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-status').classList.add('hidden');
+      document.getElementById('search-results').classList.add('hidden');
+      document.getElementById('search-results').innerHTML = '';
+
+      addDraft = {
+        status: defaultStatus,
+        color: SPINE_COLORS[Math.floor(Math.random() * SPINE_COLORS.length)],
+        coverImage: '',
+        spineImage: ''
+      };
+
+      setAddStatus(defaultStatus);
+      const selectAddColor = (hex) => {
+        addDraft.color = hex;
+        renderColorSwatches('add-color-swatches', addDraft.color, selectAddColor);
+        updateAddPreviews();
+      };
+      renderColorSwatches('add-color-swatches', addDraft.color, selectAddColor);
+      updateAddPreviews();
+      openModal('add-modal');
+    }
+
+    function setAddStatus(status) {
+      addDraft.status = status;
+      const finBtn = document.getElementById('add-status-finished');
+      const readBtn = document.getElementById('add-status-reading');
+      finBtn.className = `text-xs font-semibold rounded-lg transition-colors ${status === 'finished' ? 'bg-amber-500 text-zinc-950' : 'text-zinc-400'}`;
+      readBtn.className = `text-xs font-semibold rounded-lg transition-colors ${status === 'reading' ? 'bg-amber-500 text-zinc-950' : 'text-zinc-400'}`;
+    }
+
+    function updateAddPreviews() {
+      const previewBook = {
+        title: document.getElementById('add-title').value.trim() || '책 제목',
+        author: document.getElementById('add-author').value.trim(),
+        color: addDraft.color,
+        spineImage: addDraft.spineImage,
+        coverImage: addDraft.coverImage
+      };
+
+      const spineEl = document.getElementById('add-spine-preview');
+      if (previewBook.spineImage) {
+        spineEl.innerHTML = `<img src="${escapeHtml(previewBook.spineImage)}" /><div class="spine-lighting"></div>`;
+      } else {
+        spineEl.innerHTML = buildGeneratedSpineHtml(previewBook) + '<div class="spine-lighting"></div>';
+      }
+      document.getElementById('add-cover-preview').innerHTML = buildCoverInnerHtml(previewBook);
+    }
+
+    async function handleAddBookSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('add-title').value.trim();
+      if (!title) {
+        showToast('책 제목을 입력해 주세요.');
+        return;
+      }
+
+      const pagesRaw = parseInt(document.getElementById('add-pages').value, 10);
+      const newBook = {
+        id: 'book-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title,
+        author: document.getElementById('add-author').value.trim(),
+        pages: Number.isFinite(pagesRaw) && pagesRaw > 0 ? pagesRaw : 300,
+        status: addDraft.status,
+        color: addDraft.color,
+        coverImage: addDraft.coverImage,
+        spineImage: addDraft.spineImage,
+        memo: document.getElementById('add-memo').value.trim(),
+        isSample: false,
+        createdAt: Date.now()
+      };
+
+      const ok = await saveBookToCloud(newBook);
+      if (ok) {
+        closeModal('add-modal');
+        showToast(newBook.status === 'finished' ? `'${title}'을(를) 책장에 꽂았습니다.` : `'${title}'을(를) 책상에 올렸습니다.`);
+      }
+    }
+
+    // =========================================================================
+    // Detail / Edit Modal Logic
+    // =========================================================================
+    function openDetailModal(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+
+      activeBookId = id;
+      deleteConfirmStep = false;
+      detailDraft = {
+        status: book.status,
+        color: book.color || SPINE_COLORS[0],
+        coverImage: book.coverImage || '',
+        spineImage: book.spineImage || ''
+      };
+
+      document.getElementById('detail-title').value = book.title || '';
+      document.getElementById('detail-author').value = book.author || '';
+      document.getElementById('detail-pages').value = book.pages || 300;
+      document.getElementById('detail-memo').value = book.memo || '';
+
+      document.getElementById('detail-cover-url').value = detailDraft.coverImage.startsWith('http') ? detailDraft.coverImage : '';
+      document.getElementById('detail-spine-url').value = detailDraft.spineImage.startsWith('http') ? detailDraft.spineImage : '';
+
+      updateDetailStatusBtn();
+
+      const selectDetailColor = (hex) => {
+        detailDraft.color = hex;
+        renderColorSwatches('detail-color-swatches', detailDraft.color, selectDetailColor);
+        updateDetailPreviews();
+      };
+      renderColorSwatches('detail-color-swatches', detailDraft.color, selectDetailColor);
+      updateDetailPreviews();
+
+      const delBtn = document.getElementById('detail-delete-btn');
+      delBtn.textContent = '삭제';
+      delBtn.className = 'h-11 px-4 rounded-xl bg-red-500/10 active:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold shrink-0';
+
+      openModal('detail-modal');
+    }
+
+    function updateDetailStatusBtn() {
+      const btn = document.getElementById('detail-status-btn');
+      if (detailDraft.status === 'reading') {
+        btn.textContent = '✓ 완독해서 책장에 꽂기';
+        btn.className = 'w-full h-11 px-4 rounded-xl bg-amber-500 active:bg-amber-400 text-zinc-950 text-xs font-bold';
+      } else {
+        btn.textContent = '📖 책상으로 옮기기 (읽는 중)';
+        btn.className = 'w-full h-11 px-4 rounded-xl bg-white/10 active:bg-white/20 text-zinc-100 text-xs font-semibold';
+      }
+    }
+
+    function toggleDetailStatus() {
+      detailDraft.status = detailDraft.status === 'reading' ? 'finished' : 'reading';
+      updateDetailStatusBtn();
+    }
+
+    function updateDetailPreviews() {
+      const book = books.find(b => b.id === activeBookId);
+      if (!book) return;
+
+      const tempBook = {
+        ...book,
+        title: document.getElementById('detail-title').value.trim() || book.title,
+        author: document.getElementById('detail-author').value.trim(),
+        color: detailDraft.color,
+        coverImage: detailDraft.coverImage,
+        spineImage: detailDraft.spineImage
+      };
+
+      const spineEl = document.getElementById('detail-spine-preview');
+      if (tempBook.spineImage) {
+        spineEl.innerHTML = `<img src="${escapeHtml(tempBook.spineImage)}" /><div class="spine-lighting"></div>`;
+      } else {
+        spineEl.innerHTML = buildGeneratedSpineHtml(tempBook) + '<div class="spine-lighting"></div>';
+      }
+      document.getElementById('detail-cover-preview').innerHTML = buildCoverInnerHtml(tempBook);
+    }
+
+    async function saveDetailChanges() {
+      const book = books.find(b => b.id === activeBookId);
+      if (!book) return;
+
+      const titleVal = document.getElementById('detail-title').value.trim();
+      if (!titleVal) {
+        showToast('책 제목을 입력해 주세요.');
+        return;
+      }
+
+      const pagesRaw = parseInt(document.getElementById('detail-pages').value, 10);
+      const updatedBook = {
+        ...book,
+        title: titleVal,
+        author: document.getElementById('detail-author').value.trim(),
+        pages: Number.isFinite(pagesRaw) && pagesRaw > 0 ? pagesRaw : 300,
+        status: detailDraft.status,
+        color: detailDraft.color,
+        coverImage: detailDraft.coverImage,
+        spineImage: detailDraft.spineImage,
+        memo: document.getElementById('detail-memo').value.trim()
+      };
+
+      const ok = await saveBookToCloud(updatedBook);
+      if (ok) {
+        closeModal('detail-modal');
+        showToast('변경사항이 클라우드에 저장되었습니다.');
+      }
+    }
+
+    async function handleDeleteBook() {
+      const delBtn = document.getElementById('detail-delete-btn');
+      if (!deleteConfirmStep) {
+        deleteConfirmStep = true;
+        delBtn.textContent = '정말 삭제?';
+        delBtn.className = 'h-11 px-4 rounded-xl bg-red-600 text-white text-xs font-bold shrink-0';
+        return;
+      }
+
+      const book = books.find(b => b.id === activeBookId);
+      const ok = await deleteBookFromCloud(activeBookId);
+      if (ok) {
+        closeModal('detail-modal');
+        if (book) showToast(`'${book.title}'이(가) 삭제되었습니다.`);
+      }
+    }
+
+    // =========================================================================
+    // Settings Modal (Backup, Restore, Clear Samples)
+    // =========================================================================
+    function openSettingsModal() {
+      const sampleCount = books.filter(b => b.isSample).length;
+      const clearBtn = document.getElementById('btn-clear-samples');
+      const badge = document.getElementById('sample-count-badge');
+
+      if (sampleCount > 0) {
+        clearBtn.classList.remove('hidden');
+        clearBtn.classList.add('flex');
+        badge.textContent = `${sampleCount}권`;
+      } else {
+        clearBtn.classList.add('hidden');
+        clearBtn.classList.remove('flex');
+      }
+      openModal('settings-modal');
+    }
+
+    async function clearSampleBooks() {
+      const samples = books.filter(b => b.isSample);
+      if (samples.length === 0) return;
+
+      setSyncStatus('syncing');
+      for (const s of samples) {
+        await deleteBookFromCloud(s.id);
+      }
+      setSyncStatus('saved');
+      closeModal('settings-modal');
+      showToast(`샘플 도서 ${samples.length}권을 비웠습니다.`);
+    }
+
+    function exportBooksJson() {
+      try {
+        const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `my-bookshelf-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        closeModal('settings-modal');
+        showToast('책장 데이터를 JSON으로 백업했습니다.');
+      } catch (err) {
+        showToast('백업 파일 생성에 실패했습니다.');
+      }
+    }
+
+    function importBooksJson(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.books) ? parsed.books : null);
+          if (!list) {
+            showToast('올바른 백업 파일이 아닙니다.');
+            return;
+          }
+          setSyncStatus('syncing', '☁️ 복원 중...');
+          for (let i = 0; i < list.length; i++) {
+            const item = list[i];
+            const bookId = item.id || ('book-' + Date.now() + '-' + i);
+            await saveBookToCloud({
+              ...item,
+              id: bookId,
+              createdAt: item.createdAt || (Date.now() + i)
+            });
+          }
+          setSyncStatus('saved');
+          closeModal('settings-modal');
+          showToast(`${list.length}권의 책장 데이터를 클라우드에 복원했습니다.`);
+        } catch (err) {
+          setSyncStatus('error', '⚠️ 복원 실패');
+          showToast('파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // Expose Handlers for Inline HTML Attributes (Module Scope)
+    // =========================================================================
+    window.signInWithGoogle = signInWithGoogle;
+    window.signOutUser = signOutUser;
+    window.setViewMode = setViewMode;
+    window.openAddModal = openAddModal;
+    window.openSettingsModal = openSettingsModal;
+    window.handleBackdropClick = handleBackdropClick;
+    window.closeModal = closeModal;
+    window.runGoogleSearchOrUrl = runGoogleSearchOrUrl;
+    window.handleAddBookSubmit = handleAddBookSubmit;
+    window.updateAddPreviews = updateAddPreviews;
+    window.setAddStatus = setAddStatus;
+    window.clearDraftImage = clearDraftImage;
+    window.handleImageUpload = handleImageUpload;
+    window.handleManualUrlInput = handleManualUrlInput;
+    window.updateDetailPreviews = updateDetailPreviews;
+    window.toggleDetailStatus = toggleDetailStatus;
+    window.handleDeleteBook = handleDeleteBook;
+    window.saveDetailChanges = saveDetailChanges;
+    window.exportBooksJson = exportBooksJson;
+    window.importBooksJson = importBooksJson;
+    window.clearSampleBooks = clearSampleBooks;
+    window.quickFinishBook = quickFinishBook;
+    window.openDetailModal = openDetailModal;
+
+    // =========================================================================
+    // Initialization & Auth State Listener
+    // =========================================================================
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderBookshelf, 150);
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      showAuthState('loading');
+
+      try {
+        await getRedirectResult(auth);
+      } catch (err) {
+        console.error('Redirect result error:', err);
+        if (err && err.code === 'auth/unauthorized-domain') {
+          showLoginError('아직 이 웹 주소가 Firebase 승인된 도메인에 등록되지 않았습니다.');
+        }
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          if (unsubscribeBooks) {
+            unsubscribeBooks();
+            unsubscribeBooks = null;
+          }
+          currentUser = null;
+          books = [];
+          showAuthState('login');
+          return;
+        }
+
+        const email = (user.email || '').toLowerCase();
+        if (!ALLOWED_EMAILS.includes(email)) {
+          await signOut(auth);
+          showAuthState('login');
+          showLoginError(`'${user.email || '알 수 없는 계정'}'은 허용되지 않은 계정입니다. 등록된 두 분의 Google 계정 중 하나로 로그인해 주세요.`);
+          return;
+        }
+
+        showLoginError('');
+        await startUserCloudSync(user);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1405,10 +1405,10 @@
         <div class="w-full h-full flex flex-col items-center justify-between py-2.5 px-0.5 text-zinc-50" style="background-color:${bg};">
           <div class="w-3/5 h-[1.5px] rounded-full bg-white/30 shrink-0"></div>
           <div class="flex-1 flex flex-col items-center justify-center gap-1.5 overflow-hidden py-1.5">
-            <span class="vertical-text text-[11px] font-bold leading-none max-h-[108px] overflow-hidden text-ellipsis whitespace-nowrap">
+            <span class="vertical-text text-[12px] font-bold leading-none max-h-[145px] overflow-hidden text-ellipsis whitespace-nowrap">
               ${escapeHtml(book.title || '제목')}
             </span>
-            ${book.author ? `<span class="vertical-text text-[8.5px] text-white/70 max-h-[34px] overflow-hidden text-ellipsis whitespace-nowrap">${escapeHtml(book.author)}</span>` : ''}
+            ${book.author ? `<span class="vertical-text text-[9.5px] text-white/70 max-h-[42px] overflow-hidden text-ellipsis whitespace-nowrap">${escapeHtml(book.author)}</span>` : ''}
           </div>
           <div class="w-2.5 h-[1.5px] rounded-full bg-white/25 shrink-0"></div>
         </div>
@@ -1419,23 +1419,23 @@
       if (bookOrPages && typeof bookOrPages === 'object') {
         const thick = Number(bookOrPages.thicknessMm || bookOrPages.thickness || 0);
         if (thick > 0) {
-          // Real scale: ~0.92 px per mm so 188mm height is ~173px and 30mm thick is ~28px
-          return Math.max(16, Math.min(64, Math.round(thick * 0.92)));
+          // Scaled up (~1.15 px/mm): 188mm -> ~216px, 30mm -> ~35px
+          return Math.max(20, Math.min(78, Math.round(thick * 1.15)));
         }
         const p = Number(bookOrPages.pages) || 300;
-        return Math.max(22, Math.min(54, Math.round(14 + p / 26)));
+        return Math.max(28, Math.min(68, Math.round(18 + p / 20)));
       }
       const p = Number(bookOrPages) || 300;
-      return Math.max(22, Math.min(54, Math.round(14 + p / 26)));
+      return Math.max(28, Math.min(68, Math.round(18 + p / 20)));
     }
 
     function computeSpineHeight(book) {
       const hMm = Number(book && (book.heightMm || book.height || 0));
       if (hMm > 0) {
-        return Math.max(130, Math.min(230, Math.round(hMm * 0.92)));
+        return Math.max(175, Math.min(290, Math.round(hMm * 1.15)));
       }
       const h = hashString((book.id || '') + (book.title || ''));
-      return 160 + (h % 36);
+      return 205 + (h % 40);
     }
 
     function createSpineElement(book) {
@@ -1455,17 +1455,13 @@
         img.loading = 'lazy';
         img.style.width = '100%';
         img.style.height = '100%';
-        img.style.objectFit = 'fill';
+        img.style.objectFit = 'contain';
         img.onload = function () {
           if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            // If real mm dimensions are absent, fall back to image aspect ratio
-            const hasMm = Number(book.thicknessMm || book.thickness || 0) > 0;
-            if (!hasMm) {
-              const targetH = parseInt(el.style.height, 10) || 180;
-              const naturalW = Math.round(targetH * (img.naturalWidth / img.naturalHeight));
-              if (naturalW >= 16 && naturalW <= 64) {
-                el.style.width = `${naturalW}px`;
-              }
+            const targetH = parseInt(el.style.height, 10) || 225;
+            const naturalW = Math.round(targetH * (img.naturalWidth / img.naturalHeight));
+            if (naturalW >= 18 && naturalW <= 82) {
+              el.style.width = `${naturalW}px`;
             }
           }
         };
@@ -1563,7 +1559,7 @@
           shelfEl.className = 'w-full';
 
           const booksRow = document.createElement('div');
-          booksRow.className = 'flex items-end gap-[2px] px-2 pt-2 min-h-[195px]';
+          booksRow.className = 'flex items-end gap-[2px] px-2 pt-2 min-h-[240px]';
 
           rowBooks.forEach(book => booksRow.appendChild(createSpineElement(book)));
 

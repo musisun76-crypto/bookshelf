@@ -704,6 +704,7 @@
               placeholder="쪽수 (기본 300)"
               class="w-full h-10 px-3 rounded-xl bg-bgInput border border-white/10 text-zinc-200 focus:outline-none focus:border-amber-500"
             />
+            <p id="detail-size-info" class="text-[11px] text-zinc-400 px-1"></p>
           </div>
         </div>
 
@@ -1419,23 +1420,107 @@
       if (bookOrPages && typeof bookOrPages === 'object') {
         const thick = Number(bookOrPages.thicknessMm || bookOrPages.thickness || 0);
         if (thick > 0) {
-          // Scaled up (~1.15 px/mm): 188mm -> ~216px, 30mm -> ~35px
-          return Math.max(20, Math.min(78, Math.round(thick * 1.15)));
+          // Exaggerated real thickness for crisp bookshelf presence
+          return Math.max(20, Math.min(80, Math.round(thick * 1.25)));
         }
         const p = Number(bookOrPages.pages) || 300;
-        return Math.max(28, Math.min(68, Math.round(18 + p / 20)));
+        return Math.max(24, Math.min(72, Math.round(14 + p / 18)));
       }
       const p = Number(bookOrPages) || 300;
-      return Math.max(28, Math.min(68, Math.round(18 + p / 20)));
+      return Math.max(24, Math.min(72, Math.round(14 + p / 18)));
     }
 
     function computeSpineHeight(book) {
       const hMm = Number(book && (book.heightMm || book.height || 0));
       if (hMm > 0) {
-        return Math.max(175, Math.min(290, Math.round(hMm * 1.15)));
+        // Exaggerated height contrast around 210mm baseline so small (188mm) vs tall (225mm+) clearly stand out
+        return Math.max(165, Math.min(295, Math.round(225 + (hMm - 205) * 2.1)));
       }
+      // Fallback: derive subtle realistic height from page count + title hash
+      const p = Number(book && book.pages) || 300;
+      const pageBonus = Math.min(28, Math.round((p - 200) / 18));
       const h = hashString((book.id || '') + (book.title || ''));
-      return 205 + (h % 40);
+      return Math.max(180, Math.min(275, 200 + pageBonus + (h % 26)));
+    }
+
+    const spineCropCache = new Map();
+
+    function autoCropSpineImage(src) {
+      if (!src) return Promise.resolve(null);
+      if (spineCropCache.has(src)) return Promise.resolve(spineCropCache.get(src));
+
+      return new Promise((resolve) => {
+        const probe = new Image();
+        probe.crossOrigin = 'anonymous';
+        probe.onload = () => {
+          try {
+            const w = probe.naturalWidth;
+            const h = probe.naturalHeight;
+            if (!w || !h || w < 10 || h < 10) {
+              spineCropCache.set(src, null);
+              return resolve(null);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(probe, 0, 0);
+            const data = ctx.getImageData(0, 0, w, h).data;
+
+            // Sample corner background color (average of top-left and bottom-right)
+            const cornerIdx = (x, y) => (y * w + x) * 4;
+            const tl = cornerIdx(0, 0);
+            const br = cornerIdx(w - 1, h - 1);
+            const bgR = (data[tl] + data[br]) / 2;
+            const bgG = (data[tl + 1] + data[br + 1]) / 2;
+            const bgB = (data[tl + 2] + data[br + 2]) / 2;
+
+            const isBgCol = (x) => {
+              let diffSum = 0;
+              const step = Math.max(1, Math.floor(h / 40));
+              let count = 0;
+              for (let y = 0; y < h; y += step) {
+                const i = (y * w + x) * 4;
+                const a = data[i + 3];
+                if (a < 20) continue;
+                diffSum += Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB);
+                count++;
+              }
+              return count === 0 || (diffSum / count) < 28;
+            };
+
+            let left = 0;
+            let right = w - 1;
+            const maxCrop = Math.floor(w * 0.42);
+            while (left < maxCrop && isBgCol(left)) left++;
+            while (right > w - 1 - maxCrop && isBgCol(right)) right--;
+
+            const cropW = right - left + 1;
+            if (cropW >= w - 2 || cropW < Math.max(8, Math.floor(w * 0.12))) {
+              spineCropCache.set(src, null);
+              return resolve(null);
+            }
+
+            const out = document.createElement('canvas');
+            out.width = cropW;
+            out.height = h;
+            out.getContext('2d').drawImage(probe, left, 0, cropW, h, 0, 0, cropW, h);
+            const croppedUrl = out.toDataURL('image/png');
+            const result = { url: croppedUrl, ratio: cropW / h };
+            spineCropCache.set(src, result);
+            resolve(result);
+          } catch (e) {
+            // Tainted canvas (CORS blocked) — silently fall back to original
+            spineCropCache.set(src, null);
+            resolve(null);
+          }
+        };
+        probe.onerror = () => {
+          spineCropCache.set(src, null);
+          resolve(null);
+        };
+        probe.src = src;
+      });
     }
 
     function createSpineElement(book) {
@@ -1472,6 +1557,19 @@
         const lighting = document.createElement('div');
         lighting.className = 'spine-lighting';
         el.appendChild(lighting);
+
+        // Try auto-cropping side margins in the background
+        if (book.spineImage.startsWith('http')) {
+          autoCropSpineImage(book.spineImage).then((res) => {
+            if (res && res.url && img.parentNode) {
+              img.src = res.url;
+              img.style.objectFit = 'fill';
+              const targetH = parseInt(el.style.height, 10) || 225;
+              const newW = Math.max(18, Math.min(82, Math.round(targetH * res.ratio)));
+              el.style.width = `${newW}px`;
+            }
+          });
+        }
       } else {
         el.innerHTML = buildGeneratedSpineHtml(book) + '<div class="spine-lighting"></div>';
       }
@@ -2066,6 +2164,17 @@
       document.getElementById('detail-author').value = book.author || '';
       document.getElementById('detail-pages').value = book.pages || 300;
       document.getElementById('detail-memo').value = book.memo || '';
+      const sizeInfoEl = document.getElementById('detail-size-info');
+      if (sizeInfoEl) {
+        const hMm = Number(book.heightMm || book.height || 0);
+        const wMm = Number(book.widthMm || book.width || 0);
+        const tMm = Number(book.thicknessMm || book.thickness || 0);
+        if (hMm > 0) {
+          sizeInfoEl.textContent = `예스24 판형: 가로 ${wMm || '?'} × 세로 ${hMm} × 두께 ${tMm || '?'}mm`;
+        } else {
+          sizeInfoEl.textContent = '판형(mm) 정보 없음 · 쪽수/비율로 자동 계산';
+        }
+      }
 
       document.getElementById('detail-cover-url').value = detailDraft.coverImage.startsWith('http') ? detailDraft.coverImage : '';
       document.getElementById('detail-spine-url').value = detailDraft.spineImage.startsWith('http') ? detailDraft.spineImage : '';

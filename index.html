@@ -1694,7 +1694,7 @@
           ? Number(item.pageCount || item.pages || item.itemPage)
           : 300;
         const thumb = (item.cover || item.coverUrl || item.imageUrl || '').replace(/^http:\/\//, 'https://');
-        const spine = (item.spine || item.spineUrl || item.spineImageUrl || '').replace(/^http:\/\//, 'https://');
+        const spine = (item.sideCover || item.spine || item.spineUrl || item.spineImageUrl || '').replace(/^http:\/\//, 'https://');
 
         return {
           title,

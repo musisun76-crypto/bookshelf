@@ -1664,8 +1664,10 @@
       showToast('예스24 API 키가 이 기기에 저장되었습니다.');
     }
 
+    const YES24_PROXY_URL = 'https://yes24-proxy.musisun76.workers.dev/';
+
     async function fetchYes24Books(query, apiKey) {
-      const url = `https://apis.yes24.com/v1/goods/itemList?query=${encodeURIComponent(query)}&category=BOOK&pageSize=8&detail=Y`;
+      const url = `${YES24_PROXY_URL}?query=${encodeURIComponent(query)}`;
       const res = await fetch(url, {
         method: 'GET',
         headers: {
@@ -1816,7 +1818,7 @@
           }
         }
 
-        // 2. YES24 Open API Search (primary when API key is configured)
+        // 2. YES24 Open API Search via Cloudflare Worker Proxy (primary when API key is configured)
         const yes24Key = getYes24ApiKey();
         if (yes24Key) {
           try {
@@ -1827,18 +1829,29 @@
               return;
             }
             if (yes24Res.errorMessage) {
-              statusEl.textContent = `${yes24Res.errorMessage} · 보조 검색 확인 중...`;
+              statusEl.textContent = `${yes24Res.errorMessage} · 구글 북스로 확인 중...`;
             }
           } catch (e) {
-            statusEl.textContent = '브라우저 보안(CORS)으로 예스24 직접 연결이 차단되었을 수 있습니다. 보조 검색으로 확인 중...';
+            statusEl.textContent = '예스24 중계 서버 연결 실패 · 구글 북스로 확인 중...';
           }
         }
 
-        // 3. Fallback to Open Library
+        // 3. Google Books Keyword Search (fallback)
+        const apiKeyParam = firebaseConfig && firebaseConfig.apiKey ? `&key=${encodeURIComponent(firebaseConfig.apiKey)}` : '';
+        const baseGoogleUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=8`;
+        const { data: gData } = await fetchGoogleBooks(baseGoogleUrl + apiKeyParam, baseGoogleUrl);
+        if (gData && Array.isArray(gData.items) && gData.items.length > 0) {
+          const gBooks = gData.items.map(normalizeGoogleVolume);
+          statusEl.textContent = '구글 도서 검색 결과입니다.';
+          renderSearchResults(gBooks, resultsEl);
+          return;
+        }
+
+        // 4. Open Library (final fallback)
         const olBooks = await fetchOpenLibrary(query);
         if (olBooks.length > 0) {
           statusEl.textContent = yes24Key
-            ? '예스24 결과가 없어 보조 검색(Open Library) 결과를 보여드립니다.'
+            ? '예스24·구글 결과가 없어 보조 검색(Open Library) 결과를 보여드립니다.'
             : '보조 검색(Open Library) 결과입니다. 설정(⚙️)에 예스24 API 키를 넣어주세요.';
           renderSearchResults(olBooks, resultsEl);
           return;

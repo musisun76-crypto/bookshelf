@@ -1000,7 +1000,10 @@
       status: 'finished',
       color: SPINE_COLORS[0],
       coverImage: '',
-      spineImage: ''
+      spineImage: '',
+      widthMm: 0,
+      heightMm: 0,
+      thicknessMm: 0
     };
 
     let activeBookId = null;
@@ -1412,12 +1415,25 @@
       `;
     }
 
-    function computeSpineWidth(pages) {
-      const p = Number(pages) || 300;
-      return Math.max(26, Math.min(54, Math.round(23 + p / 24)));
+    function computeSpineWidth(bookOrPages) {
+      if (bookOrPages && typeof bookOrPages === 'object') {
+        const thick = Number(bookOrPages.thicknessMm || bookOrPages.thickness || 0);
+        if (thick > 0) {
+          // Real scale: ~0.92 px per mm so 188mm height is ~173px and 30mm thick is ~28px
+          return Math.max(16, Math.min(64, Math.round(thick * 0.92)));
+        }
+        const p = Number(bookOrPages.pages) || 300;
+        return Math.max(22, Math.min(54, Math.round(14 + p / 26)));
+      }
+      const p = Number(bookOrPages) || 300;
+      return Math.max(22, Math.min(54, Math.round(14 + p / 26)));
     }
 
     function computeSpineHeight(book) {
+      const hMm = Number(book && (book.heightMm || book.height || 0));
+      if (hMm > 0) {
+        return Math.max(130, Math.min(230, Math.round(hMm * 0.92)));
+      }
       const h = hashString((book.id || '') + (book.title || ''));
       return 160 + (h % 36);
     }
@@ -1425,22 +1441,31 @@
     function createSpineElement(book) {
       const el = document.createElement('div');
       el.className = 'book-spine';
-      el.style.width = `${computeSpineWidth(book.pages)}px`;
-      el.style.height = `${computeSpineHeight(book)}px`;
+      const wPx = computeSpineWidth(book);
+      const hPx = computeSpineHeight(book);
+      el.style.width = `${wPx}px`;
+      el.style.height = `${hPx}px`;
       el.onclick = () => openDetailModal(book.id);
 
       if (book.spineImage) {
-        el.style.backgroundColor = book.color || '#1c1c21';
+        el.style.backgroundColor = 'transparent';
         const img = document.createElement('img');
         img.src = book.spineImage;
         img.alt = book.title || '';
         img.loading = 'lazy';
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'fill';
         img.onload = function () {
           if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            const targetH = parseInt(el.style.height, 10) || 180;
-            const naturalW = Math.round(targetH * (img.naturalWidth / img.naturalHeight));
-            if (naturalW >= 18 && naturalW <= 60) {
-              el.style.width = `${naturalW}px`;
+            // If real mm dimensions are absent, fall back to image aspect ratio
+            const hasMm = Number(book.thicknessMm || book.thickness || 0) > 0;
+            if (!hasMm) {
+              const targetH = parseInt(el.style.height, 10) || 180;
+              const naturalW = Math.round(targetH * (img.naturalWidth / img.naturalHeight));
+              if (naturalW >= 16 && naturalW <= 64) {
+                el.style.width = `${naturalW}px`;
+              }
             }
           }
         };
@@ -1522,7 +1547,7 @@
         let currentWidth = 0;
 
         finished.forEach(book => {
-          const w = computeSpineWidth(book.pages);
+          const w = computeSpineWidth(book);
           if (currentRow.length > 0 && currentWidth + w + 2 > maxRowWidth) {
             rows.push(currentRow);
             currentRow = [];
@@ -1710,6 +1735,9 @@
         const pages = Number(item.pageCount || item.pages || item.itemPage) > 0
           ? Number(item.pageCount || item.pages || item.itemPage)
           : 300;
+        const widthMm = Number(item.width) > 0 ? Number(item.width) : 0;
+        const heightMm = Number(item.height) > 0 ? Number(item.height) : 0;
+        const thicknessMm = Number(item.thickness) > 0 ? Number(item.thickness) : 0;
         const thumb = (item.cover || item.coverUrl || item.imageUrl || '').replace(/^http:\/\//, 'https://');
         const spine = (item.sideCover || item.spine || item.spineUrl || item.spineImageUrl || '').replace(/^http:\/\//, 'https://');
 
@@ -1717,6 +1745,9 @@
           title,
           author,
           pages,
+          widthMm,
+          heightMm,
+          thicknessMm,
           thumb,
           spine,
           source: 'YES24'
@@ -1897,6 +1928,9 @@
         addDraft.spineImage = book.spine;
         document.getElementById('add-spine-url').value = book.spine;
       }
+      addDraft.widthMm = Number(book.widthMm) || 0;
+      addDraft.heightMm = Number(book.heightMm) || 0;
+      addDraft.thicknessMm = Number(book.thicknessMm) || 0;
       updateAddPreviews();
       showToast('도서 정보가 입력되었습니다.');
     }
@@ -1940,7 +1974,10 @@
         status: defaultStatus,
         color: SPINE_COLORS[Math.floor(Math.random() * SPINE_COLORS.length)],
         coverImage: '',
-        spineImage: ''
+        spineImage: '',
+        widthMm: 0,
+        heightMm: 0,
+        thicknessMm: 0
       };
 
       setAddStatus(defaultStatus);
@@ -1998,6 +2035,9 @@
         color: addDraft.color,
         coverImage: addDraft.coverImage,
         spineImage: addDraft.spineImage,
+        widthMm: addDraft.widthMm || 0,
+        heightMm: addDraft.heightMm || 0,
+        thicknessMm: addDraft.thicknessMm || 0,
         memo: document.getElementById('add-memo').value.trim(),
         isSample: false,
         createdAt: Date.now()
